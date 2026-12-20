@@ -183,3 +183,21 @@ dialog .actions{margin-top:15px;justify-content:space-between}
 #chat-form button{height:48px}
 #chat-form input{flex:1}
 @media(max-width:740px){.config-grid{grid-template-columns:1fr}.admin-actions{gap:6px}.admin-actions button,.admin-actions .outline,.admin-actions .primary{font-size:13px;padding:9px}.chat-files label{width:100%}.chat-files input{width:100%}.heading{flex-wrap:wrap}.progress{min-width:165px}.progress small{overflow-wrap:anywhere}}
+.review-box{display:flex;align-items:center;gap:18px;justify-content:space-between;padding:21px 27px;margin-bottom:18px}
+.review-box p{margin-top:6px;font-size:14px}
+.review-box button,#check-decision{color:var(--blue);justify-content:center}
+#review{width:min(810px,95%)}
+.review-controls,.review-person,.review-buttons{display:flex;align-items:center;gap:10px}
+.review-controls{margin-top:18px}
+.review-controls input{flex:1}
+.review-controls select{color:var(--ink);background:white;border:1px solid #d3d5e4;border-radius:10px;height:48px;padding:0 12px;font:inherit}
+#review-summary{margin:15px 0;font-size:14px;font-weight:750}
+#review-list{max-height:48svh;overflow:auto}
+.review-person{flex-wrap:wrap;padding:16px 4px;border-top:1px solid var(--line)}
+.review-identity{flex:1;min-width:165px;font-weight:800;overflow-wrap:anywhere}
+.review-identity small{display:block;font-size:13px;font-weight:600}
+.review-buttons button{font-size:13px;padding:9px 12px}
+.pill.pending{background:#fff1d0;color:#805004}
+.pill.declined{background:#fff1ec;color:#983720}
+.pill.incomplete{background:#f3f3f6;color:#535669}
+@media(max-width:650px){.review-box{align-items:flex-start;flex-direction:column;padding:18px}.review-controls{flex-wrap:wrap}.review-controls input{flex-basis:100%}.review-controls select{font-size:13px;max-width:65%}.review-buttons{width:100%}.review-buttons:empty{display:none}}

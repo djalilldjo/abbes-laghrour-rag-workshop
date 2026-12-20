@@ -182,6 +182,12 @@ $('student-form').onsubmit=async event=>{
   }catch(err){$('edit-error').textContent=err.message;}
   finally{$('save').disabled=false;}
 };
+$('reviews').onclick=async()=>{
+  try{
+    const {reviewCertificates}=await import('./review.js');
+    if(state.user?.role==='admin')await reviewCertificates(api);
+  }catch(e){notify(e.message);}
+};
 $('settings').onclick=async()=>{
   try{await configure(api,notify);}catch(e){notify(e.message);}
 };
@@ -201,7 +207,9 @@ async function showCourse(){
   const admin=student.role==='admin';
   $('welcome').textContent=admin?'Instructor preview':'Welcome, '+(student.fullName||student.username);
   $('sync').textContent=admin?'Preview only':'Loading progress…';
-  let progress=new Set(), ready=false;
+  let progress=new Set(), ready=false,status='incomplete';
+  $('check-decision').hidden=true;
+  $('get-cert').hidden=false;
   if(!admin){
     try{
       let saved=await api('course');
@@ -213,7 +221,7 @@ async function showCourse(){
         if(completed.length)saved=await api('progress',{completed});
       }
       if(state.user!==student)return;
-      progress=new Set(saved.completed);ready=saved.ready;
+      progress=new Set(saved.completed);ready=saved.ready;status=saved.status;
       $('sync').textContent='Saved to your account';
     }catch(e){
       if(state.user!==student)return;
@@ -225,12 +233,28 @@ async function showCourse(){
     const count=progress.size;
     $('done').textContent=count+' of 5 complete';
     document.querySelector('.progress progress').value=count;
-    $('get-cert').disabled=!ready;
-    $('award-title').textContent=ready?'Your certificate is ready':'Finish all five lessons';
+    const review=status==='pending'||status==='declined';
+    $('get-cert').disabled=!ready;$('get-cert').hidden=review;
+    $('check-decision').hidden=!review;
+    $('award-title').textContent=ready?'Your certificate is ready':status==='pending'?'Awaiting instructor approval':
+      status==='declined'?'Approval declined':'Finish all five lessons';
     $('award-note').textContent=admin?'Preview the certificate in Settings.':ready?
-      'Issued to '+(student.fullName||student.username)+'. Ask your instructor to correct your name if needed.':
-      'Tick each lesson when you finish. Your checklist is self-reported.';
+      'Approved for '+(student.fullName||student.username)+'. Ask your instructor to correct your name if needed.':
+      status==='pending'?'Your checklist has been submitted. Your instructor must approve it before you can download the PDF.':
+      status==='declined'?'Ask your instructor what to review. They can approve your work after you make corrections.':
+      'Tick each lesson when you finish. After all five, your instructor reviews your checklist.';
   }
+  $('check-decision').onclick=async()=>{
+    $('check-decision').disabled=true;
+    try{
+      const saved=await api('course');
+      if(state.user!==student)return;
+      if(saved.completed.length!==progress.size)return await showCourse();
+      ready=saved.ready;status=saved.status;refresh();
+      notify(ready?'Your instructor approved the certificate.':status==='declined'?'Contact your instructor for a review.':'Your instructor has not approved the certificate yet.');
+    }catch(e){notify(e.message);}
+    finally{$('check-decision').disabled=false;}
+  };
   for(const [i,lesson] of state.lessons.entries()){
     const row=elem('article','lesson');
     const number=elem('div','num',String(i+1).padStart(2,'0'));
@@ -251,9 +275,9 @@ async function showCourse(){
       try{
         const saved=await api('progress',{completed:[...progress]});
         if(state.user!==student)return;
-        progress=new Set(saved.completed);ready=saved.ready;
+        progress=new Set(saved.completed);ready=saved.ready;status=saved.status;
         $('sync').textContent='Saved to your account';
-        if(ready)notify('All five lessons complete. Download your certificate below.');
+        if(status==='pending')notify('All five lessons complete. Sent for instructor approval.');
       }catch(e){
         if(state.user!==student)return;
         progress=old;check.checked=progress.has(lesson.name);update();

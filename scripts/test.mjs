@@ -40,7 +40,18 @@ test('classroom permissions, password resets, notebook links and account removal
   const cfg=(await request({action:'settings'},admin)).data.config;
   cfg.signer1='Workshop teacher';cfg.role1='Instructor';
   assert.equal((await request({action:'configure',config:cfg},admin)).statusCode,200);
-  assert.equal((await asStudent({action:'progress',completed:steps})).data.ready,true);
+  const decision=(decision,previous)=>request({action:'decide',id,decision,previous},admin);
+  assert.equal((await decision('approved','pending')).statusCode,409);
+  assert.equal((await asStudent({action:'progress',completed:steps,decision:'approved'})).data.status,'pending');
+  assert.equal((await asStudent({action:'certificate'})).statusCode,409);
+  assert.equal((await asStudent({action:'decide',id,decision:'approved',previous:'pending'})).statusCode,403);
+  assert.equal((await asStudent({action:'reviews',ids:[id]})).statusCode,403);
+  assert.equal((await request({action:'reviews',ids:[id]},admin)).data.items[0].status,'pending');
+  assert.equal((await decision('declined','pending')).data.status,'declined');
+  assert.equal((await decision('approved','pending')).statusCode,409);
+  assert.equal((await asStudent({action:'certificate'})).statusCode,409);
+  assert.equal((await decision('approved','declined')).data.status,'approved');
+  assert.equal((await asStudent({action:'course'})).data.ready,true);
   const award=await asStudent({action:'certificate',name:'Untrusted'});
   assert.equal(award.data.award.name,account.username);
   assert.equal(award.data.config.role1,cfg.role1);
@@ -48,6 +59,8 @@ test('classroom permissions, password resets, notebook links and account removal
   assert.equal((await asStudent({action:'certificate'})).statusCode,409);
   await asStudent({action:'progress',completed:steps});
   assert.equal((await asStudent({action:'certificate'})).data.award.number,award.data.award.number);
+  assert.equal((await decision('pending','approved')).data.status,'pending');
+  assert.equal((await asStudent({action:'certificate'})).statusCode,409);
   assert.equal(login.data.lessons.length,5);
   for(const lesson of login.data.lessons) {
     assert.match(lesson.url,/^https:\/\/colab\.research\.google\.com\/github\//);

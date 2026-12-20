@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { SignJWT, jwtVerify } from 'jose';
 import { hash, matches } from '../lib/passwords.js';
 import { load, save } from '../lib/store.js';
-import { course,validateName,removeProgress } from '../lib/course.js';
+import { course,validateName,removeProgress,review } from '../lib/course.js';
 
 const lessons = [
   ['01-Call-an-LLM','Call a language model','Ask NVIDIA a question and find the reply in the JSON.',10],
@@ -123,6 +123,7 @@ export default async function workshop(req, res) {
       return await course(req.body,actor,lessons,send,fail);
     if(actor?.role!=='admin') return fail(403,'Administrator sign-in required.');
     const db=await load();
+    if(action==='reviews'||action==='decide')return await review(req.body,db,lessons,send,fail);
     if(action==='list') return send(200,{students:roster(db)});
     if(action==='import') return await importStudents(db,req.body.rows,fail,send);
     if(action==='create'||action==='reset'){

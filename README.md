@@ -28,7 +28,7 @@ For the full lab, use [inline chat in Colab](https://colab.research.google.com/g
 
 Select **Settings** as an administrator. Enter the workshop title, university, laboratory, authorized logos and up to two signer names and positions. Check the preview and save. Logos must be JPG or PNG files up to 5 MB. Changes apply to the next download of any certificate. The signature lines show printed names and positions. The portal does not create digital signatures.
 
-Give students full names through Excel, the individual account form or **Edit name**. Accounts without full names use their usernames. Each student marks five lessons complete to unlock a PDF with a completion date and a unique reference. Completion is self-reported. The portal does not grade Colab code or verify attendance. Each student’s checklist is private to their account. Prior local progress is migrated on first use if it is still available.
+Give students full names through Excel, the individual account form or **Edit name**. Accounts without full names use their usernames. Completing five lessons submits a request for instructor approval. Open **Review certificates**, filter by **Awaiting approval**, check each student’s work and choose **Approve** or **Decline**. The student clicks **Check approval** and can download the PDF only after approval. The PDF includes the approval date and a unique reference. Withdrawing approval blocks new downloads but cannot recall existing files. Completion is self-reported. The portal does not grade Colab code or verify attendance. Each student’s checklist is private to their account. Prior local progress is migrated on first use if it is still available.
 
 ## Instructor workflow
 

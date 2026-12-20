@@ -68,7 +68,7 @@ async function draw(config,award,scale=1){
   text('This certificate is awarded to',840,472,31,1160,gray);
   text(award.name,840,577,78,1370,accent,'Georgia',700);
   line(340,645,1340,645,'#d6c5a3');
-  text('for completing all five lessons of the workshop',840,703,30,1250,gray);
+  text('for completing all five lessons with instructor approval',840,703,30,1250,gray);
   text(config.title,840,782,46,1420,ink,'Space',700);
   const signers=[[config.signer1,config.role1],[config.signer2,config.role2]].filter(([n])=>n);
   if(!signers.length)text('RAG Lab workshop',840,953,30,1050,accent,'Space',700);
