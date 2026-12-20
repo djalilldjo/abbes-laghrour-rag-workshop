@@ -28,7 +28,7 @@ Choose **Search locally by keyword** on the student dashboard. This word search 
 
 Open [Python chat in Colab](https://colab.research.google.com/github/djalilldjo/abbes-laghrour-rag-workshop/blob/main/public/05-Python-Chat.ipynb). Run the cells in order. Leave the key blank for local quotes, use the handbook in step 11 and ask questions in step 12. Type **stop** to finish.
 
-For an optional desktop copy, [download Streamlit and both PDFs](https://khenchela-rag-lab.vercel.app/Streamlit-App.zip). Extract the ZIP and open streamlit_app/Start-Windows.cmd on Windows. Other systems can follow the included README. The app runs locally and requires Python.
+For an optional desktop copy, [download Streamlit and both PDFs](https://khenchela-rag-lab.vercel.app/Streamlit-App.zip). Extract the entire streamlit_app folder, keep both PDFs next to app.py, and open Start-Windows.cmd on Windows. If the handbook is missing, use Add PDFs in the sidebar. Other systems can follow the included README. The app runs locally and requires Python.
 
 For buttons inside the notebook, use [inline chat in Colab](https://colab.research.google.com/github/djalilldjo/abbes-laghrour-rag-workshop/blob/main/public/05-Inline-Chat.ipynb). The ipywidgets interface runs in the notebook with MiniLM, FAISS and optional NVIDIA generation. It needs no Gradio password. Complete one version for lesson 5.
 
