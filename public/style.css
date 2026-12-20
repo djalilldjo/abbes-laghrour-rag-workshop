@@ -1,0 +1,129 @@
+@font-face{font-family:Manrope;src:url(/manrope.woff2);font-weight:200 800;font-display:swap}
+@font-face{font-family:Space;src:url(/space-grotesk.woff2);font-weight:300 700;font-display:swap}
+:root{--ink:#1a1931;--gray:#62657a;--paper:#f6f7fc;--line:#e2e3ef;--blue:#5046dd;--green:#d7ff82;--red:#b32742;--display:Space,Manrope,Arial,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 15px/1.6 Manrope,Arial,sans-serif;min-height:100svh;display:flex;flex-direction:column}
+button,a,input{font:inherit}
+button,a{transition:background-color .15s,color .15s,border-color .15s;cursor:pointer}
+button{border:none;border-radius:10px;font-weight:750;line-height:1.45;background:none;color:inherit;padding:0}
+button:disabled{opacity:.65;cursor:wait}
+:focus-visible{outline:3px solid #8178ff;outline-offset:3px}
+a,.text{color:#4940c5;font-weight:750;text-decoration:none}
+a:hover,.text:hover{text-decoration:underline}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3,h4,.brand strong{font-family:var(--display);letter-spacing:-.045em;font-weight:700;line-height:1.1}
+h1{font-size:clamp(35px,4vw,50px)}
+h2{font-size:36px}
+h3{font-size:23px;letter-spacing:-.035em}
+h4{font-size:19px;letter-spacing:-.025em}
+p{color:var(--gray)}
+.wrap{width:min(1120px,90%);margin-inline:auto}
+.top{border-bottom:1px solid var(--line);background:white}
+.top .wrap,.brand,nav,footer,.heading,.toolbar,.actions,.person,.stats{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.top .wrap{min-height:80px}
+.brand{gap:11px}
+.brand strong{font-size:25px}
+.brand span{margin-left:6px;border-left:1px solid #d0d1df;padding-left:18px;font-size:13px;color:var(--gray);font-weight:650}
+.plain,.outline{font-size:14px;padding:9px 12px;display:inline-flex;align-items:center;gap:7px}
+.plain:hover,.outline:hover{background:#f1f0ff;color:var(--blue)}
+.outline{border:1px solid #d6d7e4;background:white}
+.circle{border-radius:50%;border:1.7px solid currentColor;width:18px;height:18px;line-height:15px;font-size:13px;display:inline-block;text-align:center}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;padding-block:40px}
+.login{width:min(1040px,100%);margin:auto;display:grid;grid-template-columns:1.1fr 1fr;overflow:hidden;border-radius:26px;box-shadow:0 16px 60px #2925540d,0 1px 4px #29255410;background:white;min-height:560px}
+.intro{padding:48px 48px 38px;display:flex;flex-direction:column;color:white;position:relative;isolation:isolate;background-color:var(--blue);background-image:linear-gradient(125deg,#4d3fdb 15%,#594ee8 80%,#5144db)}
+.intro:before{content:"";position:absolute;z-index:-1;inset:0;background-image:linear-gradient(90deg,#ffffff13 1px,transparent 1px),linear-gradient(#ffffff13 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(168deg,transparent 15%,black 70%,transparent 110%)}
+.eyebrow{color:#4b41cf;text-transform:uppercase;letter-spacing:.14em;font-weight:800;font-size:11px;display:flex;gap:10px;align-items:center;margin:0 0 13px}
+.intro .eyebrow{color:white;margin-bottom:21px}
+.lime-dot{background:var(--green);height:8px;width:8px;border-radius:50%}
+.intro h1{font-size:clamp(45px,4.7vw,64px);letter-spacing:-.06em;line-height:1.01}
+em{font-style:normal;color:var(--green)}
+.intro p{color:#eeedff;max-width:380px;font-size:16px;margin:18px 0 8px;line-height:1.55}
+.drawing{display:block;width:106%;margin:8px -3% 16px;max-height:210px;flex:1;min-height:155px}
+.stats{margin-top:auto;font-size:13px;color:#f8f7ff;justify-content:flex-start;gap:16px;font-weight:650}
+.stats i{width:4px;height:4px;border-radius:50%;background:#cac6ff}
+.sign{padding:54px 14%;display:flex;align-items:center}
+.sign form{width:100%}
+.sign h2{font-size:43px}
+.sign p{margin:12px 0 27px;line-height:1.6}
+label{font-size:14px;font-weight:750;margin-top:17px;display:block;margin-bottom:7px}
+input{height:48px;width:100%;border:1px solid #d3d5e4;border-radius:10px;color:var(--ink);background:white;min-width:0;padding:0 14px;font-size:15px}
+input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px #5347db1c}
+input::placeholder{color:#818497}
+input:disabled{background:#f4f5f8}
+.field{position:relative}
+.field input{padding-right:62px}
+.eye,.reveal{position:absolute;right:0;top:0;height:100%;padding-inline:14px;color:var(--gray);display:grid;place-items:center;font-size:13px}
+.eye:hover,.reveal:hover{color:var(--blue)}
+.eye:not(.visible) .strike{display:none}
+.primary{color:white;display:inline-flex;justify-content:center;align-items:center;gap:12px;padding:13px 19px;background:var(--blue);font-weight:750;line-height:1.35;border-radius:10px}
+.primary:hover{background:#3930be;text-decoration:none}
+.primary span{font-size:21px;line-height:1}
+.wide{width:100%;height:50px;margin-top:24px;font-size:16px}
+.error:not(:empty){font-size:14px;color:var(--red);margin-top:14px}
+.note{border-top:1px solid var(--line);margin-top:27px;padding-top:19px;display:flex;gap:12px;font-size:13px;color:var(--gray);align-items:flex-start}
+.colab-icon{font:bold 32px/20px Arial;color:#ed9700}
+.note b{color:#46485a}
+footer.wrap{padding:12px 0 25px;font-size:12px;font-weight:600;color:var(--gray)}
+#admin,#lessons{margin-block:12px auto}
+.heading{margin-bottom:38px}
+.heading p{margin-top:12px}
+.panel,.lesson{background:white;border:1px solid var(--line);border-radius:17px}
+.toolbar{padding:22px 28px}
+.toolbar input{max-width:280px;height:43px}
+.person{padding:18px 28px;border-top:1px solid var(--line);flex-wrap:wrap}
+.handle{display:flex;align-items:center;gap:16px;font-weight:800;overflow-wrap:anywhere}
+.pill{background:#e6f6ee;color:#206648;border-radius:16px;display:inline-block;padding:3px 10px;font-size:12px;font-weight:700}
+.off{background:#f7edf0;color:#ad344d}
+.actions{font-size:13px;justify-content:flex-start;flex-wrap:wrap;gap:15px}
+.actions .remove{color:var(--red)}
+.actions button:hover{text-decoration:underline}
+.fine{font-size:13px;margin-top:17px}
+.empty{text-align:center;padding:45px 20px 65px;border-top:1px solid var(--line)}
+.empty p{margin:10px auto 0;max-width:380px}
+.progress{padding:17px 24px;background:white;border:1px solid var(--line);border-radius:16px;width:238px}
+.progress strong{font-size:15px}
+progress{display:block;accent-color:var(--blue);height:12px;width:100%;margin:6px 0}
+small{color:var(--gray);font-size:12px}
+.study{display:grid;grid-template-columns:1fr 285px;gap:30px}
+.study h3{margin-bottom:18px}
+.lesson{display:grid;grid-template-columns:48px 1fr auto;gap:18px;align-items:center;padding:23px 24px;margin-bottom:13px;transition:border-color .2s}
+.lesson:hover{border-color:#b6b0ee}
+.lesson h4{font-size:21px}
+.lesson p{font-size:14px;margin:6px 0 10px}
+.num{background:#eeecff;border-radius:13px;width:47px;height:47px;display:grid;place-items:center;color:#4c41d3;font:700 20px var(--display);align-self:start}
+.complete .num{color:#176347;background:#daf6e8}
+.lesson label,.meta{font-size:12px;display:flex;align-items:center;gap:8px;margin:0;color:var(--gray);font-weight:650}
+.meta{gap:16px;flex-wrap:wrap;row-gap:6px}
+.meta input{width:16px;height:16px;margin:0;accent-color:var(--blue);cursor:pointer}
+.meta label{cursor:pointer}
+.meta a{color:var(--gray);text-decoration:underline;text-underline-offset:3px}
+.lesson .primary{font-size:14px;padding:12px 16px}
+.side{padding:24px;font-size:14px}
+.side p{margin:11px 0}
+.side hr{border:0;border-top:1px solid var(--line);margin:19px 0}
+.side p:last-child{margin-bottom:0}
+.project{background:#eeecff;margin-top:16px;border-color:#e1dcff}
+.project a{display:block;margin-top:9px}
+kbd{font-size:13px;border-radius:4px;border:1px solid #d0d2e1;background:#fff;padding:1px 4px}
+dialog{width:min(440px,92%);background:white;border:none;border-radius:19px;color:var(--ink);padding:35px;box-shadow:0 24px 110px #1c17522b}
+dialog::backdrop{background:#11113375}
+dialog h2{font-size:30px;padding-right:18px}
+dialog h4{margin:23px 0 7px}
+dialog p{font-size:14px}
+.close{position:absolute;right:14px;top:12px;width:34px;height:34px;font-size:23px;color:var(--gray)}
+.close:hover{background:var(--paper)}
+dialog .actions{margin-top:15px;justify-content:space-between}
+#confirm-message{margin-top:16px}
+.danger,.danger:hover{background:var(--red)}
+#message{position:fixed;max-width:90%;bottom:30px;left:50%;transform:translateX(-50%);border-radius:12px;background:var(--ink);color:white;font-weight:650;padding:13px 24px;box-shadow:0 3px 15px #16132b2a}
+@media(max-width:950px){
+ .intro{padding:42px 30px 32px}.sign{padding:42px 9%}.study{grid-template-columns:1fr 245px;gap:20px}.lesson{grid-template-columns:45px 1fr}.lesson .primary{grid-column:2;justify-self:start}.heading h1{font-size:36px}
+}
+@media(max-width:740px){
+ .wrap{width:92%}.top .wrap{min-height:67px}.brand span,.brand + nav #help .circle{display:none}.brand{gap:7px}.brand strong{font-size:21px}.brand img{width:31px;height:31px}.top .wrap,nav{gap:4px}.outline,.plain{padding:7px;font-size:13px}
+ .login{grid-template-columns:1fr;width:min(480px,100%);border-radius:21px}.intro{padding:26px 24px 23px}.intro h1{font-size:clamp(32px,7.8vw,43px)}.intro .eyebrow{font-size:10px;margin-bottom:13px}.intro p{display:none}.drawing{position:absolute;width:37%;bottom:32px;right:3%;min-height:0;margin:0}.stats{gap:9px;font-size:12px;margin-top:18px}.sign{padding:29px 25px 26px}.sign h2{font-size:34px}.sign p{margin:8px 0 20px;font-size:14px}.sign .eyebrow{display:none}main{padding-block:23px}.note{margin-top:22px;padding-top:17px}
+ footer.wrap{font-size:11px;gap:5px;flex-direction:column;padding-bottom:15px}.heading,.person,.toolbar{align-items:flex-start;flex-direction:column}.heading{margin-bottom:24px}.toolbar,.person{padding:18px}.toolbar input,.progress{max-width:100%;width:100%}.handle{flex-wrap:wrap}
+ .study{grid-template-columns:1fr}.lesson{padding:18px 16px;gap:13px;grid-template-columns:35px 1fr}.num{width:35px;height:35px;border-radius:10px;font-size:17px}.lesson h4{font-size:19px}.meta{gap:10px}.lesson .primary{justify-self:stretch}.heading p{font-size:14px}.progress{padding:13px 18px}.heading h1{font-size:34px}.actions{gap:12px}dialog{padding:28px 22px}
+}
+@media(max-width:400px){.drawing{width:32%;right:2%}.brand strong{font-size:18px}.top button{font-size:12px}.stats{font-size:11px}.lesson .primary{grid-column:1/-1}.intro h1{font-size:30px}}

@@ -1,0 +1,38 @@
+# RAG Lab
+
+A beginner workshop for Abbès Laghrour University in Khenchela. This is an independent teaching project. Students learn how to turn a PDF into searchable passages and check a chatbot's answers against the original document.
+
+**[Sign in to the workshop](undefined)** with the login your instructor provides. Choose a lesson and click **Open in Colab**. Sign in to Google there and choose **File → Save a copy in Drive** to keep your work. Use **Shift + Enter** to run each step. The workshop and Google have separate sign-ins.
+
+## Lesson plan
+
+| Lesson | Time | What you will do |
+| --- | --- | --- |
+| [1 · Call an LLM](public/lessons/01-Call-an-LLM.ipynb) | 10 min | Make a request to NVIDIA and read the response. |
+| [2 · Split a PDF](public/lessons/02-Split-a-PDF.ipynb) | 12 min | Keep the page number as you split each page into passages. |
+| [3 · Search with FAISS](public/lessons/03-Search-with-FAISS.ipynb) | 13 min | Encode the passages with MiniLM and find the closest ones. |
+| [4 · Answer with evidence](public/lessons/04-Answer-with-Sources.ipynb) | 10 min | Ask a model to use the selected passages and check its citations. |
+| [5 · Build a chatbot](public/lessons/05-Build-a-Chatbot.ipynb) | 15 min | Upload a PDF to Gradio and inspect each answer's sources. |
+
+Each notebook runs independently. Lessons 2–4 download the [workshop handbook](public/Abbes-Laghrour-Handbook.pdf) in Colab. Lesson 5 uses an upload box. For a 15-minute final project use the [project brief](public/Project-Brief.pdf) and [standalone app](public/Final-App.zip). The handbook links to its university sources. The exercises draw on the [NVIDIA RAG course](https://github.com/phanipaladugula/Building-RAG-Agents-with-LLMs-NVIDIA).
+
+Use public PDFs with selectable English text. A blank NVIDIA key enables practice without live generation. With an API key, NVIDIA receives the question and selected excerpts. Never save a key in code, a shared notebook or the login form. The Gradio link for lesson 5 uses a separate temporary password.
+
+## Instructor workflow
+
+1. Sign in with the administrator account and choose **Add student**. Set a username and a unique password, or use **Generate password**.
+2. Use **Copy login** before choosing **Create account**. Share each login privately. Only a password hash is stored by the application.
+3. Use **View lessons** to demonstrate the student dashboard. A student's completion checklist belongs to their browser.
+4. Use **Reset password**, **Disable** or **Delete** to manage the roster. Changes invalidate the affected student's previous session on the next authenticated request. The public GitHub notebooks remain accessible independently of the portal.
+
+## Local development
+
+Use Node.js 24, then run `npm ci`, `npm test` and `npm start`. Open the local address printed by the server. The username is `admin` and the terminal prints a temporary local password. Local accounts stay in the ignored `.local` folder. Tests use a temporary directory.
+
+## Hosting a separate class
+
+Use a Vercel project with a private Blob store connected to production and a sensitive production environment variable named `WORKSHOP_CONFIG`. It contains the JSON returned by `configuration` in [lib/passwords.js](lib/passwords.js). This includes the salted administrator password hash and a random session signing key. Keep the configuration outside source control. Deploy with the Vercel CLI. Rotating the configuration and redeploying invalidates existing sessions. Browser sessions expire after eight hours.
+
+The client uses a same-origin API in [api/workshop.js](api/workshop.js). The private roster uses a single JSON blob for a small workshop with conditional updates. The login throttle is per function instance. For a larger deployment, use a shared rate limiter and managed database. Keep the public notebook paths in the API and the GitHub URLs inside the lessons aligned if you fork this repository.
+
+The interface uses Manrope and Space Grotesk under their respective licenses in `public/`.

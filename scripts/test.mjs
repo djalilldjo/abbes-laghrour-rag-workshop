@@ -1,0 +1,59 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp, readFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {randomUUID} from 'node:crypto';
+import {configuration} from '../lib/passwords.js';
+
+test('classroom permissions, password resets, notebook links and account removal',async()=>{
+  const root=process.cwd();
+  process.chdir(await mkdtemp(join(tmpdir(),'workshop-test-')));
+  const pass=randomUUID(), password=randomUUID(), reset=randomUUID();
+  process.env.LOCAL_WORKSHOP='1';
+  process.env.WORKSHOP_CONFIG=JSON.stringify(await configuration(pass));
+  const {default:api}=await import('../api/workshop.js');
+  const request=async(body,cookie='',origin='http://localhost')=>{
+    const req={headers:{host:'localhost',origin,cookie,'x-lab-action':'workshop','content-type':'application/json'},body,method:body?'POST':'GET'};
+    const res={setHeader(k,v){if(k==='Set-Cookie')this.cookie=v.split(';')[0];},end(data){this.data=JSON.parse(data);}};
+    await api(req,res);return res;
+  };
+  assert.equal((await request()).data.user,null);
+  assert.equal((await request({action:'list'})).statusCode,403);
+  assert.equal((await request({action:'login',username:'admin',password:pass},'','http://another.example')).statusCode,403);
+  const admin=(await request({action:'login',username:'admin',password:pass})).cookie;
+  const account={username:'student01',password};
+  const create=await request({action:'create',...account},admin);
+  const id=create.data.students[0].id;
+  assert.equal(create.data.students[0].hash,undefined);
+  assert.ok(!(await readFile('.local/users.json','utf8')).includes(password));
+  assert.equal((await request({action:'create',...account},admin)).statusCode,409);
+  assert.equal((await request({action:'login',username:account.username,password:pass})).statusCode,401);
+  const login=await request({action:'login',...account});
+  assert.equal(login.data.user.role,'student');
+  assert.equal(login.data.lessons.length,5);
+  for(const lesson of login.data.lessons) {
+    assert.match(lesson.url,/^https:\/\/colab\.research\.google\.com\/github\//);
+    const nb=JSON.parse(await readFile(join(root,'public/lessons',lesson.name+'.ipynb')));
+    nb.cells.forEach((c,i)=>{
+      if(c.cell_type==='code') {
+        assert.equal(nb.cells[i-1].id,'guide-'+c.id);
+        assert.ok(c.source.some(line=>line.trim().startsWith('#')));
+      }
+    });
+  }
+  for(const action of ['list','reset','delete','disable','enable','create'])assert.equal((await request({action,id,...account},login.cookie)).statusCode,403);
+  await request({action:'reset',id,password:reset},admin);
+  assert.equal((await request(undefined,login.cookie)).data.user,null);
+  assert.equal((await request({action:'login',...account})).statusCode,401);
+  const next=await request({action:'login',...account,password:reset});
+  assert.ok(next.cookie);
+  await request({action:'disable',id},admin);
+  assert.equal((await request(undefined,next.cookie)).data.user,null);
+  assert.equal((await request({action:'login',...account,password:reset})).statusCode,401);
+  await request({action:'enable',id},admin);
+  assert.equal((await request(undefined,next.cookie)).data.user,null);
+  await request({action:'delete',id},admin);
+  assert.deepEqual((await request({action:'list'},admin)).data.students,[]);
+  process.chdir(root);
+});

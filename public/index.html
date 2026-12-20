@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAG Lab · Abbès Laghrour University</title>
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/lab.js" defer></script>
+</head>
+<body>
+  <header class="top"><div class="wrap">
+    <div class="brand"><img src="/mark.svg" alt="" width="38" height="38"><strong>RAG Lab</strong><span>Abbès Laghrour University</span></div>
+    <nav aria-label="Workshop navigation">
+      <button class="plain" id="switch" hidden>View lessons</button>
+      <button class="plain" id="help"><span class="circle">?</span> Help</button>
+      <button class="outline" id="logout" hidden>Sign out</button>
+    </nav>
+  </div></header>
+  <main class="wrap">
+    <section id="entry" class="login">
+      <div class="intro">
+        <div class="eyebrow"><span class="lime-dot"></span> Hands-on workshop</div>
+        <h1>Build your own<br><em>PDF chatbot.</em></h1>
+        <p>Go from your first API call to a chatbot that answers questions using your documents.</p>
+        <img class="drawing" src="/diagram.svg" alt="A page from a PDF connects to a chat bubble through a group of matching points.">
+        <div class="stats"><span>5 lessons</span><i></i><span>60 minutes</span><i></i><span>Beginner</span></div>
+      </div>
+      <div class="sign">
+        <form id="login">
+          <div class="eyebrow">Workshop portal</div>
+          <h2>Sign in</h2>
+          <p>Use the username and password your instructor gave you.</p>
+          <label for="user">Username</label>
+          <input id="user" name="username" autocapitalize="none" autocomplete="username" spellcheck="false" placeholder="Your username" required maxlength="32">
+          <label for="password">Password</label>
+          <div class="field"><input id="password" type="password" name="password" autocomplete="current-password" placeholder="Your password" maxlength="128" required>
+            <button type="button" class="eye" aria-label="Show password" data-show="password"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12S5 5 12 5s10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="strike" d="M3 3l18 18"/></svg></button>
+          </div>
+          <div class="error" id="login-error" role="alert"></div>
+          <button class="primary wide" id="submit" disabled>Sign in <span>→</span></button>
+          <div class="note"><span class="colab-icon" aria-hidden="true">∞</span><span>Lessons open in <b>Google Colab</b>. Use your Google account there to run the code.</span></div>
+          <noscript>Enable JavaScript to sign in.</noscript>
+        </form>
+      </div>
+    </section>
+    <section id="admin" hidden>
+      <div class="heading"><div><div class="eyebrow">Instructor dashboard</div><h1>Students</h1><p>Create accounts and manage access to your workshop.</p></div><button class="primary" id="add">＋ Add student</button></div>
+      <div class="roster panel">
+        <div class="toolbar"><h3 id="count">Class roster</h3><input id="filter" aria-label="Find a student" type="search" placeholder="Find a username"></div>
+        <div id="rows"></div>
+      </div>
+      <p class="fine">Share each password privately. You can reset a password here if a student forgets it.</p>
+    </section>
+    <section id="lessons" hidden>
+      <div class="heading course"><div><div class="eyebrow" id="welcome"></div><h1>Build a PDF chatbot</h1><p>Open a lesson in Colab. Run each step with <kbd>Shift</kbd> + <kbd>Enter</kbd>.</p></div>
+      <div class="progress"><strong id="done"></strong><progress max="5" value="0" aria-label="Completed lessons"></progress><small>Saved in this browser</small></div></div>
+      <div class="study">
+        <div><h3>Workshop lessons</h3><div id="cards"></div></div>
+        <aside><h3>Resources</h3>
+          <div class="panel side"><h4>Before you begin</h4><p>Sign in to Google in Colab. Choose <b>File → Save a copy in Drive</b> to keep your work.</p>
+            <p>Use your own NVIDIA key for live answers or press Enter to practise without one.</p>
+            <a target="_blank" rel="noopener noreferrer" href="https://build.nvidia.com/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning">Get an NVIDIA key ↗</a>
+            <hr>
+            <a href="/Abbes-Laghrour-Handbook.pdf" download>Download handbook ↓</a><p>Lessons 2–4 load it for you. Upload it yourself in lesson 5.</p>
+          </div>
+          <div class="panel side project"><div class="eyebrow">Final project · 15 min</div><h4>Try two PDFs</h4><p>Find an answer in each file and check which page supports it.</p><a href="/Project-Brief.pdf" download>Project brief ↓</a><a href="/Final-App.zip" download>Final Gradio app ↓</a></div>
+        </aside>
+      </div>
+    </section>
+    <div id="message" role="status" hidden></div>
+  </main>
+  <footer class="wrap"><span>Abbès Laghrour University · Khenchela</span><span>Independent teaching project</span></footer>
+  <dialog id="helper" aria-labelledby="help-title"><button class="close" aria-label="Close">×</button><h2 id="help-title">Workshop help</h2>
+    <h4>How do I sign in?</h4><p>Ask your instructor for a username and password. Instructors use this same screen. Never enter your Google password or API key here.</p>
+    <h4>How do I run a lesson?</h4><p>Select <b>Open in Colab</b>, sign in to Google there, then choose <b>Connect</b>. Run the first cell with Shift + Enter. You can also download the notebook and open it in Jupyter.</p>
+    <h4>What does the portal save?</h4><p>The instructor manages your username and a password hash. Your progress checklist stays in this browser. The lesson notebooks are public on GitHub. Use only public PDFs in class.</p>
+  </dialog>
+  <dialog id="edit" aria-labelledby="edit-title"><button class="close" aria-label="Close">×</button><form id="student-form">
+    <div class="eyebrow">Instructor dashboard</div><h2 id="edit-title">Add student</h2>
+    <label for="new-user">Username</label>
+    <input id="new-user" required autocomplete="off" autocapitalize="none" spellcheck="false" minlength="3" maxlength="32" pattern="[a-zA-Z0-9][a-zA-Z0-9_.\-]{2,31}" placeholder="e.g. student01">
+    <label for="new-pass">Workshop password</label>
+    <div class="field"><input type="password" autocomplete="new-password" id="new-pass" required minlength="12" maxlength="128" placeholder="At least 12 characters"><button type="button" class="reveal" data-show="new-pass">Show</button></div>
+    <div class="actions"><button type="button" class="text" id="generate">Generate password</button><button type="button" class="text" id="copy">Copy login</button></div>
+    <p class="fine">Copy the login before saving. Passwords cannot be viewed again. Give each student a unique password.</p>
+    <div id="edit-error" role="alert" class="error"></div>
+    <button id="save" type="submit" class="wide primary">Create account</button>
+  </form></dialog>
+  <dialog id="confirm" aria-labelledby="confirm-title"><button class="close" aria-label="Close">×</button><h2 id="confirm-title">Delete account?</h2><p id="confirm-message"></p>
+    <div class="actions"><button class="outline close-btn">Cancel</button><button id="remove" class="primary danger">Delete account</button></div>
+  </dialog>
+</body>
+</html>

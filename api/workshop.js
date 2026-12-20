@@ -1,0 +1,114 @@
+import { randomUUID } from 'node:crypto';
+import { SignJWT, jwtVerify } from 'jose';
+import { hash, matches } from '../lib/passwords.js';
+import { load, save } from '../lib/store.js';
+
+const lessons = [
+  ['01-Call-an-LLM','Call a language model','Ask NVIDIA a question and find the reply in the JSON.',10],
+  ['02-Split-a-PDF','Read and split a PDF','Turn the university handbook into eight overlapping passages.',12],
+  ['03-Search-with-FAISS','Search with embeddings','Use MiniLM and FAISS to find related passages by meaning.',13],
+  ['04-Answer-with-Sources','Answer with sources','Give the model evidence and check its page citations.',10],
+  ['05-Build-a-Chatbot','Build a Gradio chatbot','Upload a new PDF and ask questions in your own interface.',15]
+].map(([name,title,summary,minutes])=>({
+  name,title,summary,minutes,
+  url:'https://colab.research.google.com/github/djalilldjo/abbes-laghrour-rag-workshop/blob/main/public/lessons/'+name+'.ipynb'
+}));
+const cookieName = process.env.VERCEL ? '__Host-rag' : 'lab';
+const lifetime = 8 * 60 * 60;
+const issuer = 'khenchela-rag-lab';
+const recent = new Map();
+function tooMany(key) {
+  const now = Date.now();
+  if(recent.size > 5000) for (const [k,v] of recent) if(v.until < now) recent.delete(k);
+  let entry = recent.get(key);
+  if (!entry || entry.until < now) {
+    entry = {until:now + 60000, count:0};
+    recent.set(key,entry);
+  }
+  return ++entry.count > 8;
+}
+function record(users, username) {
+  return users.find(user => user.username === username);
+}
+async function authenticate(req, key) {
+  const cookie = (req.headers.cookie || '').split(/;\s*/).find(v=>v.startsWith(cookieName+'='));
+  if(!cookie) return null;
+  try {
+    const {payload} = await jwtVerify(cookie.slice(cookieName.length+1), key, {algorithms:['HS256'],issuer});
+    if(payload.sub==='admin' && payload.role==='admin') return {username:'admin',role:'admin'};
+    const user = record((await load()).users,payload.sub);
+    if(user?.enabled && user.rev===payload.rev) return {username:user.username,role:'student',id:user.id};
+  } catch (err) {
+    if (!err.code?.startsWith('ERR_J')) throw err;
+  }
+  return null;
+}
+const validName = name => /^[a-z0-9][a-z0-9_.-]{2,31}$/.test(name) && name !== 'admin';
+const validPassword = password => password.length>=12 && password.length<=128 && password.trim().length>=12;
+const roster = db => db.users.map(({username,enabled,id})=>({username,enabled,id}));
+
+export default async function workshop(req, res) {
+  res.setHeader('Content-Type','application/json; charset=utf-8');
+  res.setHeader('Cache-Control','private, no-store');
+  const send = (status,body) => { res.statusCode=status; res.end(JSON.stringify(body)); };
+  const fail = (status,error) => send(status,{error});
+  const setCookie = value => res.setHeader('Set-Cookie',cookieName+'='+value+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+(value?lifetime:0)+(process.env.VERCEL?'; Secure':''));
+  try {
+    const config=JSON.parse(process.env.WORKSHOP_CONFIG || '{}');
+    if(!config.admin || !config.signingKey) return fail(503,'Workshop sign-in is not configured.');
+    const key=Buffer.from(config.signingKey,'hex');
+    if(req.method==='GET'){
+      const user=await authenticate(req,key);
+      return send(200,user ? {user,lessons} : {user:null});
+    }
+    if(req.method!=='POST') return fail(405,'Use GET or POST.');
+    const origin=req.headers.origin;
+    if(!origin || origin !== (process.env.VERCEL?'https://':'http://')+req.headers.host ||
+       req.headers['x-lab-action']!=='workshop' ||
+       !/^application\/json(?:;|$)/i.test(req.headers['content-type']||'')) return fail(403,'Reopen the workshop and try again.');
+    if(Number(req.headers['content-length'])>4096) return fail(413,'Request too large.');
+    const {action,username:name,password:pass,id}=req.body||{};
+    const username=typeof name==='string'?name.trim().toLowerCase():'';
+    const password=typeof pass==='string'?pass:'';
+    if(action==='logout') {setCookie('');return send(200,{ok:true});}
+    if(action==='login') {
+      if((!validName(username)&&username!=='admin')||password.length>128||!password) return fail(401,'Check your username and password.');
+      const ip=req.headers['x-vercel-forwarded-for']||req.socket?.remoteAddress||'local';
+      if(tooMany(ip+'|'+username)) return fail(429,'Wait one minute before trying again.');
+      const admin=username==='admin';
+      const student=admin ? null : record((await load()).users,username);
+      const ok=await matches(password,student?.hash||config.admin);
+      if(!ok || (!admin && !student?.enabled)) return fail(401,'Check your username and password.');
+      const user=admin?{username,role:'admin'}:{username,role:'student',id:student.id};
+      const token=await new SignJWT({role:user.role,rev:student?.rev}).setProtectedHeader({alg:'HS256'})
+        .setSubject(username).setIssuer(issuer).setIssuedAt().setExpirationTime('8h').sign(key);
+      setCookie(token);
+      return send(200,{user,lessons});
+    }
+    const actor=await authenticate(req,key);
+    if(actor?.role!=='admin') return fail(403,'Administrator sign-in required.');
+    const db=await load();
+    if(action==='list') return send(200,{students:roster(db)});
+    if(action==='create'||action==='reset'){
+      if(!validPassword(password)) return fail(400,'Choose a password of 12 to 128 characters.');
+    }
+    if(action==='create') {
+      if(!validName(username)) return fail(400,'Use 3–32 letters, numbers, dots, dashes or underscores. Start with a letter or number. The name admin is reserved.');
+      if(record(db.users,username)) return fail(409,'That username is already taken.');
+      db.users.push({username,id:randomUUID(),enabled:true,rev:randomUUID(),hash:await hash(password)});
+    } else {
+      const student=db.users.find(user=>user.id===id);
+      if(!student) return fail(404,'Student not found. Refresh the roster.');
+      if(action==='reset') student.hash=await hash(password);
+      else if(action==='disable'||action==='enable') student.enabled=action==='enable';
+      else if(action==='delete') db.users=db.users.filter(user=>user.id!==id);
+      else return fail(400,'Unknown action.');
+      student.rev=randomUUID();
+    }
+    if(!await save(db)) return fail(409,'The roster changed. Refresh and retry.');
+    return send(200,{students:roster(db)});
+  } catch (err) {
+    console.error('Workshop request failed',err.name,err.code||'');
+    return fail(503,'The workshop service is unavailable. Please try again shortly.');
+  }
+}

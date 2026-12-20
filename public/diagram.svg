@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="222" viewBox="0 0 520 222" fill="none">
+<defs>
+  <pattern id="dot" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".85" fill="#211d51"/></pattern>
+  <g id="star" fill="#d7ff82"><path d="M0-14C1-3 3-1 13 0 3 1 1 3 0 14-1 3-3 1-13 0-3-1-1-3 0-14"/></g>
+  <g id="paper" stroke="#211d51" stroke-width="2.6" stroke-linejoin="round"><path d="M12 5Q12 0 17 0H112L139 27V140Q139 146 133 146H18Q12 146 12 140Z"/><path d="M112 0V23Q112 27 116 27H139" fill="#b4aeff"/></g>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M17 169H484M48 187H464" stroke="#b0aaff" stroke-dasharray="1 6"/>
+<g transform="translate(40 50) rotate(-10 75 70)">
+  <use href="#paper" x="6" y="8" fill="#201b56"/>
+  <use href="#paper" fill="#b9b4ff"/>
+  <use href="#paper" x="11" y="-11" fill="#e0deff"/>
+  <use href="#paper" x="22" y="-22" fill="white"/>
+  <path d="M50 45H132M50 59H143M50 73H118M50 87H140M50 101H91" stroke="#342f69" stroke-width="4"/>
+  <path d="M51 59H128" stroke="#c4ff65" stroke-width="12"/><path d="M51 59H127" stroke="#342f69" stroke-width="4"/>
+  <rect x="14" y="-7" width="78" height="35" rx="7" fill="#d7ff82" stroke="#211d51" stroke-width="2.6"/>
+  <path d="M32 18V3H39C46 3 46 12 39 12H32M51 3V18H55C66 18 66 3 55 3ZM70 18V3H80M70 10H78" stroke="#211d51" stroke-width="3"/>
+</g>
+<path d="M190 106H219L252 74H309L344 105H371M219 106L252 139H309L344 105M252 74L309 139M252 139L309 74M190 106H355" stroke="#dcd8ff" stroke-width="2" stroke-dasharray="4 6"/>
+<path d="M190 106H219L252 139 309 74 344 105H367" stroke="#d7ff82" stroke-width="3"/>
+<g fill="white" stroke="#211d51" stroke-width="2.5"><circle cx="252" cy="74" r="8"/><circle cx="309" cy="139" r="8"/>
+<g fill="#d7ff82"><circle cx="190" cy="106" r="6"/><circle cx="252" cy="139" r="9"/><circle cx="309" cy="74" r="9"/></g></g>
+<g transform="translate(351 49) rotate(8 70 58)" stroke="#211d51" stroke-width="3">
+  <path d="M20 10H124Q145 10 145 31V87Q145 108 124 108H65L31 135V108H20Q6 108 6 88V30Q6 10 20 10" fill="#211d51"/>
+  <path d="M20 0H118Q139 0 139 21V77Q139 98 118 98H59L25 125V98H20Q0 98 0 78V20Q0 0 20 0" fill="#d7ff82"/>
+  <g fill="#211d51"><circle cx="42" cy="49" r="6"/><circle cx="69" cy="49" r="6"/><circle cx="96" cy="49" r="6"/></g>
+</g>
+<use href="#star" x="32" y="62"/><use href="#star" x="341" y="185"/><use href="#star" x="452" y="24"/><use href="#star" x="220" y="30"/><circle cx="488" cy="177" r="5" stroke="#fff" stroke-width="2"/><circle cx="285" cy="182" r="3" fill="#fff"/><circle cx="332" cy="34" r="4" stroke="#fff" stroke-width="2"/>
+</g></svg>
