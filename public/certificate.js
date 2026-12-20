@@ -23,67 +23,136 @@ async function loadLogo(file){
   }finally{image.close();}
 }
 
-// The browser shapes the text, including Arabic and accented names, before export.
+// Draw a high-resolution page using the same layout for preview and export.
 async function draw(config,award,scale=1){
   const canvas=document.createElement('canvas');
   const w=1680,h=1188;
   canvas.width=w*scale;canvas.height=h*scale;
   const c=canvas.getContext('2d');c.scale(scale,scale);
-  const ink='#132445',accent='#265f62',gold='#ac833c',gray='#52637a';
-  await Promise.all([document.fonts.load('700 34px Space'),document.fonts.load('600 32px Manrope')]);
+  const ink='#151e20',grey='#485657',lime='#8ecc17',forest='#236b47';
+  const left=110, span=1090;
+  await Promise.all(['800 78px Manrope','600 30px Manrope','700 34px Space','500 27px Space'].map(font=>document.fonts.load(font)));
   function line(x,y,x2,y2,color,width=2){
     c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.strokeStyle=color;c.lineWidth=width;c.stroke();
   }
-  function text(value,x,y,size,max,color=ink,font='Manrope',weight=600){
+  function rect(x,y,width,height,color){
+    c.fillStyle=color;c.fillRect(x,y,width,height);
+  }
+  // Fit names and workshop titles to the printable area without splitting words.
+  function text(value,x,y,size,max,{color=ink,font='Manrope',weight=600,rows=1,spacing=0,wrapAt=size}={}){
     if(!value)return;
-    c.font=weight+' '+size+'px '+font+', Arial, sans-serif';
-    c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;
-    const natural=c.measureText(value).width;
-    if(natural>max)c.font=weight+' '+Math.max(18,Math.floor(size*max/natural))+'px '+font+', Arial, sans-serif';
-    c.fillText(value,x,y,max);
+    const str=value.trim().replace(/\s+/g,' ');
+    c.save();
+    c.textAlign='left';c.textBaseline='middle';c.fillStyle=color;
+    c.direction=/^[^\p{L}]*[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(str)?'rtl':'ltr';
+    if(c.direction==='ltr')c.letterSpacing=spacing+'px';
+    let lines=[str];
+    function measure(s){return c.measureText(s).width;}
+    for(;size>=18;size--){
+      c.font=weight+' '+size+'px '+font+', Arial, sans-serif';
+      if(measure(str)<=max)break;
+      if(rows===2 && size<=wrapAt){
+        const words=str.split(' ');
+        let best=Infinity;
+        for(let i=1;i<words.length;i++){
+          const a=words.slice(0,i).join(' '),b=words.slice(i).join(' ');
+          const widths=[measure(a),measure(b)];
+          if(Math.max(...widths)<=max && Math.abs(widths[0]-widths[1])<best){
+            lines=[a,b];best=Math.abs(widths[0]-widths[1]);
+          }
+        }
+        if(lines.length===2)break;
+      }
+    }
+    lines.forEach((s,i)=>c.fillText(s,x,y+(i-(lines.length-1)/2)*size*1.24,max));
+    c.restore();
   }
-  c.fillStyle='#fffdf7';c.fillRect(0,0,w,h);
-  c.fillStyle=ink;c.fillRect(0,0,28,h);c.fillRect(w-28,0,28,h);
-  c.strokeStyle=gold;c.lineWidth=2;c.strokeRect(55,48,w-110,h-96);
-  for(const x of [55,w-55])for(const y of [48,h-48]){
-    const dx=x<840?1:-1,dy=y<594?1:-1;
-    line(x,y,x+dx*115,y,accent,7);line(x,y,x,y+dy*110,accent,7);
-    c.save();c.translate(x+dx*23,y+dy*23);c.rotate(Math.PI/4);c.fillStyle=gold;c.fillRect(-8,-8,16,16);c.restore();
+  function label(value,x,y){
+    text(value,x,y,20,410,{weight:700,color:grey,font:'Space',spacing:2.2});
   }
-  await Promise.all(imageKeys.map(async(key,i)=>{
-    if(!config[key])return;
-    const img=await getImage(config[key]);const ratio=Math.min(174/img.width,138/img.height);
-    const iw=img.width*ratio,ih=img.height*ratio;
-    c.drawImage(img,(i?1460:220)-iw/2,165-ih/2,iw,ih);
-  }));
-  text(config.university,840,config.lab?136:159,36,1020,ink,'Space',700);
-  text(config.lab,840,189,28,1000,accent);
-  line(548,255,799,255,gold);line(881,255,1132,255,gold);
-  c.fillStyle=accent;
-  for(let i=0;i<3;i++){
-    const y=239+12*i;
-    c.beginPath();c.moveTo(818,y);c.lineTo(840,y+10);c.lineTo(862,y);c.lineTo(862,y+7);c.lineTo(840,y+17);c.lineTo(818,y+7);c.fill();
+  // A folded, finely ruled ribbon gives the university workshop its own visual mark.
+  rect(0,0,w,h,'#fff');
+  c.save();
+  for(let y=0;y<h;y+=22){
+    for(let x=1166;x<w;x+=22){
+      const alpha=Math.min(1,(x-1166)/350)*.24;
+      c.fillStyle='rgba(54,115,82,'+alpha+')';
+      c.beginPath();c.arc(x,y,1.65,0,Math.PI*2);c.fill();
+    }
   }
-  text('Certificate of Completion',840,366,96,1410,ink,'Georgia',500);
-  text('This certificate is awarded to',840,472,31,1160,gray);
-  text(award.name,840,577,78,1370,accent,'Georgia',700);
-  line(340,645,1340,645,'#d6c5a3');
-  text('for completing all five lessons with instructor approval',840,703,30,1250,gray);
-  text(config.title,840,782,46,1420,ink,'Space',700);
+  const wash=c.createLinearGradient(1230,520,w,900);
+  wash.addColorStop(0,'#f8fde9');wash.addColorStop(1,'#d7f591');
+  c.fillStyle=wash;c.beginPath();c.moveTo(w,190);
+  c.bezierCurveTo(1320,480,1640,870,965,h);c.lineTo(w,h);c.fill();
+  // Interpolate the control points, so the lines cross in a smooth twist.
+  const sweep=c.createLinearGradient(1240,h,1650,45);
+  sweep.addColorStop(0,'#255947');sweep.addColorStop(.34,'#47993d');
+  sweep.addColorStop(.64,'#9ad923');sweep.addColorStop(1,'#d6f163');
+  for(let i=0;i<=110;i++){
+    const t=i/110;
+    c.beginPath();c.moveTo(1720+250*t,-110+520*t);
+    c.bezierCurveTo(1190-150*t,420+185*t,1810+240*t,695+150*t,900+760*t,1240);
+    c.strokeStyle=sweep;c.lineWidth=2.2;c.stroke();
+  }
+  for(let i=0;i<=64;i++){
+    const t=i/64;
+    c.beginPath();c.moveTo(1115+670*t,1200);
+    c.bezierCurveTo(1450+155*t,800+200*t,1220+350*t,740+260*t,1740,485+520*t);
+    c.strokeStyle='rgba(27,97,69,'+(0.23+t*.46)+')';c.lineWidth=1.6;c.stroke();
+  }
+  c.restore();
+
+  // The configured university and lab are the issuing organizations.
+  let cursor=left;
+  for(const k of imageKeys){
+    if(!config[k])continue;
+    const img=await getImage(config[k]),ratio=Math.min(146/img.width,104/img.height);
+    const width=img.width*ratio,height=img.height*ratio;
+    c.drawImage(img,cursor,120-height/2,width,height);
+    cursor+=width+26;
+  }
+  if(cursor>left){
+    line(cursor,76,cursor,164,'#d7dfda');cursor+=29;
+  }
+  text(config.university,cursor,config.lab?97:120,34,1180-cursor,{weight:800});
+  text(config.lab,cursor,145,26,1180-cursor,{color:grey,weight:600});
+  // Small stacked pages reference the dashboard mark without a third-party logo.
+  c.save();c.translate(1262,92);
+  for(let j=2;j>=0;j--){
+    c.beginPath();c.moveTo(0,14+j*13);c.lineTo(26,j*13);c.lineTo(52,14+j*13);c.lineTo(26,28+j*13);
+    c.closePath();c.fillStyle=[lime,'#509444',ink][j];c.fill();
+  }
+  c.restore();
+  text('RAG LAB',1332,120,33,164,{font:'Space',weight:700,spacing:1});
+
+  rect(0,224,23,116,lime);
+  text('Certificate of Completion',left-3,279,85,1180,{weight:800,spacing:-2.3});
+  text('This certificate is awarded to',left,400,32,span,{color:grey,weight:500});
+  text(award.name,left-2,501,76,span,{weight:750,rows:2,wrapAt:54,color:forest});
+  text('for successfully completing the five-part workshop',left,609,32,span,{color:grey,weight:500});
+  text(config.title,left,708,48,span,{weight:800,rows:2});
   const signers=[[config.signer1,config.role1],[config.signer2,config.role2]].filter(([n])=>n);
-  if(!signers.length)text('RAG Lab workshop',840,953,30,1050,accent,'Space',700);
+  const issued=new Date(award.date+'T00:00:00Z').toLocaleDateString('en-GB',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'});
+  // Leave actual signature space above each instructor's printed details.
   signers.forEach(([name,role],i)=>{
-    const x=signers.length===1?840:(i===0?496:1184);
-    line(x-225,920,x+225,920,accent);
-    text(name,x,958,30,600,ink,'Manrope',750);text(role,x,1000,24,600,gray);
+    const x=left+540*i;
+    line(x,902,x+455,902,'#82938a',1.6);
+    text(name,x,942,28,480,{weight:800});
+    text(role,x,984,23,480,{weight:500,color:grey});
   });
-  const date=new Date(award.date+'T00:00:00Z').toLocaleDateString('en-GB',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'});
-  line(140,1045,1540,1045,'#d9cba9');
-  text('Issued '+date,375,1090,23,525,gray);
-  text('RAG LAB',840,1090,25,260,accent,'Space',700);
-  text(award.number,1305,1090,23,525,gray,'Space');
+  const bottom=signers.length?1060:977;
+  line(left,bottom-40,1095,bottom-40,'#d5ded9',1.5);
+  label('ISSUE DATE',left,bottom);
+  text(issued,left,bottom+43,27,312,{weight:700});
+  label('CERTIFICATE ID',465,bottom);
+  text(award.number,465,bottom+43,27,320,{font:'Space',weight:700});
+  c.fillStyle='#e6f5c6';c.beginPath();c.arc(842,bottom+22,33,0,Math.PI*2);c.fill();
+  c.lineCap='round';line(828,bottom+22,839,bottom+33,forest,5);line(839,bottom+33,857,bottom+11,forest,5);
+  text('Instructor',895,bottom+5,24,215,{weight:700});
+  text('approved',895,bottom+38,24,215,{weight:700});
   return canvas;
 }
+
 export async function configure(api,notify){
   const {config}=await api('settings');
   const modal=$('config'),form=$('config-form');
