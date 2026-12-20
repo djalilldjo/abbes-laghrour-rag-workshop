@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { SignJWT, jwtVerify } from 'jose';
 import { hash, matches } from '../lib/passwords.js';
 import { load, save } from '../lib/store.js';
+import { course,validateName,removeProgress } from '../lib/course.js';
 
 const lessons = [
   ['01-Call-an-LLM','Call a language model','Ask NVIDIA a question and find the reply in the JSON.',10],
@@ -37,7 +38,7 @@ async function authenticate(req, key) {
     const {payload} = await jwtVerify(cookie.slice(cookieName.length+1), key, {algorithms:['HS256'],issuer});
     if(payload.sub==='admin' && payload.role==='admin') return {username:'admin',role:'admin'};
     const user = record((await load()).users,payload.sub);
-    if(user?.enabled && user.rev===payload.rev) return {username:user.username,role:'student',id:user.id};
+    if(user?.enabled && user.rev===payload.rev) return {username:user.username,role:'student',id:user.id,fullName:user.fullName};
   } catch (err) {
     if (!err.code?.startsWith('ERR_J')) throw err;
   }
@@ -98,7 +99,7 @@ export default async function workshop(req, res) {
     if(!origin || origin !== (process.env.VERCEL?'https://':'http://')+req.headers.host ||
        req.headers['x-lab-action']!=='workshop' ||
        !/^application\/json(?:;|$)/i.test(req.headers['content-type']||'')) return fail(403,'Reopen the workshop and try again.');
-    if(Number(req.headers['content-length'])>16384) return fail(413,'Request too large.');
+    if(Number(req.headers['content-length'])>(req.body?.action==='configure'?410000:16384)) return fail(413,'Request too large.');
     const {action,username:name,password:pass,id}=req.body||{};
     const username=typeof name==='string'?name.trim().toLowerCase():'';
     const password=typeof pass==='string'?pass:'';
@@ -111,13 +112,15 @@ export default async function workshop(req, res) {
       const student=admin ? null : record((await load()).users,username);
       const ok=await matches(password,student?.hash||config.admin);
       if(!ok || (!admin && !student?.enabled)) return fail(401,'Check your username and password.');
-      const user=admin?{username,role:'admin'}:{username,role:'student',id:student.id};
+      const user=admin?{username,role:'admin'}:{username,role:'student',id:student.id,fullName:student.fullName};
       const token=await new SignJWT({role:user.role,rev:student?.rev}).setProtectedHeader({alg:'HS256'})
         .setSubject(username).setIssuer(issuer).setIssuedAt().setExpirationTime('8h').sign(key);
       setCookie(token);
       return send(200,{user,lessons});
     }
     const actor=await authenticate(req,key);
+    if(['settings','configure','course','progress','certificate'].includes(action))
+      return await course(req.body,actor,lessons,send,fail);
     if(actor?.role!=='admin') return fail(403,'Administrator sign-in required.');
     const db=await load();
     if(action==='list') return send(200,{students:roster(db)});
@@ -128,17 +131,24 @@ export default async function workshop(req, res) {
     if(action==='create') {
       if(!validName(username)) return fail(400,'Use 3–32 letters, numbers, dots, dashes or underscores. Start with a letter or number. The name admin is reserved.');
       if(record(db.users,username)) return fail(409,'That username is already taken.');
-      db.users.push({username,id:randomUUID(),enabled:true,rev:randomUUID(),hash:await hash(password)});
+      const fullName=req.body.fullName||'';
+      if(fullName&&!validateName(fullName))return fail(400,'Check the certificate name.');
+      db.users.push({username,fullName:fullName.trim(),id:randomUUID(),enabled:true,rev:randomUUID(),hash:await hash(password)});
     } else {
       const student=db.users.find(user=>user.id===id);
       if(!student) return fail(404,'Student not found. Refresh the roster.');
-      if(action==='reset') student.hash=await hash(password);
+      if(action==='rename'){
+        if(!validateName(req.body.fullName))return fail(400,'Enter a certificate name.');
+        student.fullName=req.body.fullName.trim();
+      }
+      else if(action==='reset') student.hash=await hash(password);
       else if(action==='disable'||action==='enable') student.enabled=action==='enable';
       else if(action==='delete') db.users=db.users.filter(user=>user.id!==id);
       else return fail(400,'Unknown action.');
-      student.rev=randomUUID();
+      if(action!=='rename')student.rev=randomUUID();
     }
     if(!await save(db)) return fail(409,'The roster changed. Refresh and retry.');
+    if(action==='delete')await removeProgress(id).catch(()=>console.error('Progress cleanup failed.'));
     return send(200,{students:roster(db)});
   } catch (err) {
     console.error('Workshop request failed',err.name,err.code||'');

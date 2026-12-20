@@ -20,14 +20,14 @@ const server=createServer(async(req,res)=>{
     if(url.pathname==='/api/workshop'){
       let data='';
       req.setEncoding('utf8');
-      for await (const part of req){ data+=part;if(data.length>16384)throw Error('too large');}
+      for await (const part of req){ data+=part;if(data.length>410000)throw Error('too large');}
       req.body=data?JSON.parse(data):{};
       return await handler(req,res);
     }
     const file=resolve(root,'.'+(url.pathname==='/'?'/index.html':decodeURIComponent(url.pathname)));
     if(!file.startsWith(root+sep)) throw Error('not found');
     const content=await readFile(file);
-    res.setHeader('content-type',types[extname(file)]||'text/plain');
+    res.setHeader('content-type',extname(file)==='.mjs'?'text/javascript':types[extname(file)]||'text/plain');
     res.end(content);
   }catch {res.statusCode=404;res.end('Not found');}
 });

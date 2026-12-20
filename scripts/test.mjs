@@ -31,6 +31,23 @@ test('classroom permissions, password resets, notebook links and account removal
   assert.equal((await request({action:'login',username:account.username,password:pass})).statusCode,401);
   const login=await request({action:'login',...account});
   assert.equal(login.data.user.role,'student');
+  const asStudent=action=>request(action,login.cookie);
+  const steps=login.data.lessons.map(l=>l.name);
+  assert.equal((await asStudent({action:'certificate'})).statusCode,409);
+  assert.equal((await asStudent({action:'configure',config:{}})).statusCode,403);
+  assert.equal((await asStudent({action:'progress',completed:['other']})).statusCode,400);
+  assert.equal((await asStudent({action:'progress',completed:Array(5).fill(steps[0])})).data.ready,false);
+  const cfg=(await request({action:'settings'},admin)).data.config;
+  cfg.signer1='Workshop teacher';cfg.role1='Instructor';
+  assert.equal((await request({action:'configure',config:cfg},admin)).statusCode,200);
+  assert.equal((await asStudent({action:'progress',completed:steps})).data.ready,true);
+  const award=await asStudent({action:'certificate',name:'Untrusted'});
+  assert.equal(award.data.award.name,account.username);
+  assert.equal(award.data.config.role1,cfg.role1);
+  await asStudent({action:'progress',completed:steps.slice(0,4)});
+  assert.equal((await asStudent({action:'certificate'})).statusCode,409);
+  await asStudent({action:'progress',completed:steps});
+  assert.equal((await asStudent({action:'certificate'})).data.award.number,award.data.award.number);
   assert.equal(login.data.lessons.length,5);
   for(const lesson of login.data.lessons) {
     assert.match(lesson.url,/^https:\/\/colab\.research\.google\.com\/github\//);

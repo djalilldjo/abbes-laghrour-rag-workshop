@@ -1,4 +1,5 @@
 const $ = id => document.getElementById(id);
+import {configure,certificate} from './certificate.js';
 let state = {}, roster = [], editId, deleteId, timer;
 function notify(text) {
   $('message').textContent=text;
@@ -103,7 +104,10 @@ function drawRoster(){
     handle.append(identity);
     handle.append(elem('span',student.enabled?'pill':'pill off',student.enabled?'Active':'Disabled'));
     const actions=elem('div','actions');
-    actions.append(button('Reset password',()=>openEditor(student),'text'),
+    actions.append(button('Edit name',async()=>{
+      const fullName=prompt('Student name to print on the certificate',student.fullName||student.username)?.trim();
+      if(fullName)try{await modify('rename',{id:student.id,fullName});}catch(err){notify(err.message);}
+    }),button('Reset password' ,()=>openEditor(student),'text'),
       button(student.enabled?'Disable':'Enable',async event=>{
         const btn=event.currentTarget;btn.disabled=true;
         try{await modify(student.enabled?'disable':'enable',{id:student.id});}
@@ -121,7 +125,7 @@ async function modify(action,fields){
   const result=await api(action,fields); roster=result.students;
   if(action==='create') $('filter').value='';
   drawRoster();
-  notify(({create:'Account created for '+fields.username+'.',reset:'Password reset.',delete:'Account removed.',enable:'Access enabled.',disable:'Access disabled.'})[action]);
+  notify(({create:'Account created for '+fields.username+'.',rename:'Certificate name saved.',reset:'Password reset.',delete:'Account removed.',enable:'Access enabled.',disable:'Access disabled.'})[action]);
 }
 $('filter').oninput=drawRoster;
 $('import').onclick=async()=>{
@@ -143,6 +147,7 @@ $('remove').onclick=async()=>{
   finally{$('remove').disabled=false;$('confirm').close();}
 };
 function openEditor(student){
+  $('name-field').hidden=!!student;
   editId=student?.id;
   $('new-user').value=student?.username||'';
   $('new-user').disabled=!!student;
@@ -172,23 +177,60 @@ $('student-form').onsubmit=async event=>{
   event.preventDefault();
   $('save').disabled=true;
   try{
-    await modify(editId?'reset':'create',{id:editId,username:$('new-user').value.trim().toLowerCase(),password:$('new-pass').value});
+    await modify(editId?'reset':'create',{id:editId,fullName:$('student-name').value.trim(),username:$('new-user').value.trim().toLowerCase(),password:$('new-pass').value});
     $('edit').close();
   }catch(err){$('edit-error').textContent=err.message;}
   finally{$('save').disabled=false;}
 };
-function showCourse(){
+$('settings').onclick=async()=>{
+  try{await configure(api,notify);}catch(e){notify(e.message);}
+};
+$('open-chat').onclick=async()=>{
+  try{const {openChat}=await import('./chat.js');await openChat();}catch(e){notify('Could not load the PDF viewer. Refresh and try again.');}
+};
+$('get-cert').onclick=async()=>{
+  $('get-cert').disabled=true;
+  try{await certificate(api);notify('Certificate downloaded.');}
+  catch(e){notify(e.message);}
+  finally{$('get-cert').disabled=false;}
+};
+async function showCourse(){
   switchView('lessons');
-  const key='rag-lab-v1-'+(state.user.id||'preview');
-  let progress=new Set();
-  try{progress=new Set(JSON.parse(localStorage.getItem(key)||'[]'));}catch{}
-  function refresh(){
-    const count=state.lessons.filter(s=>progress.has(s.name)).length;
-    $('done').textContent=count+' of 5 complete';
-    document.querySelector('progress').value=count;
+  $('cards').replaceChildren();$('get-cert').disabled=true;
+  const student=state.user;
+  const admin=student.role==='admin';
+  $('welcome').textContent=admin?'Instructor preview':'Welcome, '+(student.fullName||student.username);
+  $('sync').textContent=admin?'Preview only':'Loading progress…';
+  let progress=new Set(), ready=false;
+  if(!admin){
+    try{
+      let saved=await api('course');
+      if(!saved.initialized){
+        const key='rag-lab-v1-'+student.id;
+        let previous=[];
+        try{previous=JSON.parse(localStorage.getItem(key)||'[]');}catch{}
+        const completed=state.lessons.filter(l=>Array.isArray(previous)&&previous.includes(l.name)).map(l=>l.name);
+        if(completed.length)saved=await api('progress',{completed});
+      }
+      if(state.user!==student)return;
+      progress=new Set(saved.completed);ready=saved.ready;
+      $('sync').textContent='Saved to your account';
+    }catch(e){
+      if(state.user!==student)return;
+      $('sync').textContent='Could not load progress';
+      $('cards').append(button('Retry loading progress',showCourse,'outline'));notify(e.message);return;
+    }
   }
-  $('welcome').textContent=state.user.role==='admin'?'Instructor preview':'Welcome, '+state.user.username;
-  $('cards').replaceChildren();
+  function refresh(){
+    const count=progress.size;
+    $('done').textContent=count+' of 5 complete';
+    document.querySelector('.progress progress').value=count;
+    $('get-cert').disabled=!ready;
+    $('award-title').textContent=ready?'Your certificate is ready':'Finish all five lessons';
+    $('award-note').textContent=admin?'Preview the certificate in Settings.':ready?
+      'Issued to '+(student.fullName||student.username)+'. Ask your instructor to correct your name if needed.':
+      'Tick each lesson when you finish. Your checklist is self-reported.';
+  }
   for(const [i,lesson] of state.lessons.entries()){
     const row=elem('article','lesson');
     const number=elem('div','num',String(i+1).padStart(2,'0'));
@@ -198,10 +240,28 @@ function showCourse(){
     check.setAttribute('aria-label','Complete lesson '+(i+1));
     const label=elem('label');label.append(check,'Completed');
     const update=()=>row.classList.toggle('complete',check.checked);
-    check.onchange=()=>{
-      if(check.checked) progress.add(lesson.name);else progress.delete(lesson.name);
-      try{localStorage.setItem(key,JSON.stringify([...progress]));}catch{notify('This browser cannot save progress.');}
-      update();refresh();
+    check.onchange=async()=>{
+      const old=new Set(progress);
+      if(check.checked)progress.add(lesson.name);else progress.delete(lesson.name);
+      update();
+      if(admin){refresh();return;}
+      const inputs=$('cards').querySelectorAll('input');
+      inputs.forEach(c=>c.disabled=true);
+      $('sync').textContent='Saving…';$('get-cert').disabled=true;
+      try{
+        const saved=await api('progress',{completed:[...progress]});
+        if(state.user!==student)return;
+        progress=new Set(saved.completed);ready=saved.ready;
+        $('sync').textContent='Saved to your account';
+        if(ready)notify('All five lessons complete. Download your certificate below.');
+      }catch(e){
+        if(state.user!==student)return;
+        progress=old;check.checked=progress.has(lesson.name);update();
+        $('sync').textContent='Change not saved';notify(e.message);
+      }finally{
+        inputs.forEach(c=>c.disabled=false);
+        if(state.user===student)refresh();
+      }
     };
     update();
     const download=elem('a','','Download .ipynb');download.href='/lessons/'+lesson.name+'.ipynb';download.download=lesson.name+'.ipynb';
@@ -209,6 +269,11 @@ function showCourse(){
     info.append(elem('h4','',lesson.title),elem('p','',lesson.summary),meta);
     const open=elem('a','primary','Open in Colab ↗');
     open.href=lesson.url;open.target='_blank';open.rel='noopener noreferrer';open.setAttribute('aria-label','Open lesson '+(i+1)+' in Colab');
+    if(i===4){
+      const inline=elem('a','inline-link','Use inline Colab chat instead ↗');
+      inline.href='https://colab.research.google.com/github/djalilldjo/abbes-laghrour-rag-workshop/blob/main/public/05-Inline-Chat.ipynb';
+      inline.target='_blank';inline.rel='noopener noreferrer';info.append(inline);
+    }
     row.append(number,info,open);$('cards').append(row);
   }
   refresh();

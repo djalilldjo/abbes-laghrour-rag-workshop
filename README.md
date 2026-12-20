@@ -18,6 +18,18 @@ Each notebook runs independently. Lessons 2–4 download the [workshop handbook]
 
 Use public PDFs with selectable English text. A blank NVIDIA key enables practice without live generation. With an API key, NVIDIA receives the question and selected excerpts. Never save a key in code, a shared notebook or the login form. The Gradio link for lesson 5 uses a separate temporary password.
 
+## Chat without Gradio
+
+Choose **Open PDF chat** on the student dashboard. This word search runs entirely in your browser. It starts with the handbook or you can choose another PDF with selectable text. Read the page number and compare the quoted words with the source.
+
+For the full lab, use [inline chat in Colab](https://colab.research.google.com/github/djalilldjo/abbes-laghrour-rag-workshop/blob/main/public/05-Inline-Chat.ipynb). The ipywidgets interface runs in the notebook with MiniLM, FAISS and optional NVIDIA generation. It needs no Gradio password. Either version counts as lesson 5.
+
+## Workshop certificates
+
+Select **Settings** as an administrator. Enter the workshop title, university, laboratory, authorized logos and up to two signer names and positions. Check the preview and save. Logos must be JPG or PNG files up to 5 MB. Changes apply to the next download of any certificate. The signature lines show printed names and positions. The portal does not create digital signatures.
+
+Give students full names through Excel, the individual account form or **Edit name**. Accounts without full names use their usernames. Each student marks five lessons complete to unlock a PDF with a completion date and a unique reference. Completion is self-reported. The portal does not grade Colab code or verify attendance. Each student’s checklist is private to their account. Prior local progress is migrated on first use if it is still available.
+
 ## Instructor workflow
 
 In lesson 5, the temporary Gradio link uses the username `student` and the password chosen in the last cell. A blank NVIDIA key means the chat shows a quote from the PDF. For generated replies, enter a key in step 2. Start with the reading-room question on page 2. The Friday closing time and the football winner are deliberately missing from the handbook.
@@ -34,12 +46,12 @@ The browser reads the file and sends the selected account details in small batch
 
 1. Sign in with the administrator account and choose **Add student**. Set a username and a unique password, or use **Generate password**.
 2. Use **Copy login** before choosing **Create account**. Share each login privately. Only a password hash is stored by the application.
-3. Use **View lessons** to demonstrate the student dashboard. A student's completion checklist belongs to their browser.
+3. Use **View lessons** to demonstrate the student dashboard. Each student’s progress is saved to their account.
 4. Use **Reset password**, **Disable** or **Delete** to manage the roster. Changes invalidate the affected student's previous session on the next authenticated request. The public GitHub notebooks remain accessible independently of the portal.
 
 ## Local development
 
-Use Node.js 24, then run `npm ci`, `npm test` and `npm start`. Open the local address printed by the server. The username is `admin` and the terminal prints a temporary local password. Local accounts stay in the ignored `.local` folder. Tests use a temporary directory.
+Use Node.js 24, then run `npm ci`, `npm test` and `npm start`. Open the local address printed by the server. The username is `admin` and the terminal prints a temporary local password. Local accounts, progress and certificate settings stay in the ignored `.local` folder. Tests use a temporary directory.
 
 ## Hosting a separate class
 
@@ -47,4 +59,4 @@ Use a Vercel project with a private Blob store connected to production and a sen
 
 The client uses a same-origin API in [api/workshop.js](api/workshop.js). The private roster uses a single JSON blob for a small workshop with conditional updates. The login throttle is per function instance. For a larger deployment, use a shared rate limiter and managed database. Keep the public notebook paths in the API and the GitHub URLs inside the lessons aligned if you fork this repository.
 
-The interface uses Manrope and Space Grotesk under their respective licenses in `public/`.
+The browser uses Mozilla PDF.js for document text and pdf-lib for certificate downloads. Their licenses are in the vendor folder. The interface uses Manrope and Space Grotesk under their respective licenses in `public/`.

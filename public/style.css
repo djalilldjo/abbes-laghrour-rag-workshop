@@ -156,3 +156,30 @@ dialog .actions{margin-top:15px;justify-content:space-between}
  .study{grid-template-columns:1fr}.lesson{padding:18px 16px;gap:13px;grid-template-columns:35px 1fr}.num{width:35px;height:35px;border-radius:10px;font-size:17px}.lesson h4{font-size:19px}.meta{gap:10px}.lesson .primary{justify-self:stretch}.heading p{font-size:14px}.progress{padding:13px 18px}.heading h1{font-size:34px}.actions{gap:12px}dialog{padding:28px 22px}
 }
 @media(max-width:400px){.drawing{width:32%;right:2%}.brand strong{font-size:18px}.top button{font-size:12px}.stats{font-size:11px}.lesson .primary{grid-column:1/-1}.intro h1{font-size:30px}}
+.progress small{display:block}
+.inline-link{font-size:13px;display:inline-block;margin-top:11px}
+.award,.side-app{margin-bottom:16px}
+.award{background:#f0eeff;border-color:#d8d3ff}
+.award .primary:disabled{cursor:default;background:#e1def6;color:#4a4769;opacity:1}
+.side-app .primary,.award button{font-size:14px;width:100%;margin-top:5px}
+#config,#pdf-chat{width:min(780px,95%)}
+.config-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.config-grid>div{min-width:0}
+.config-grid .text{font-size:12px;margin-top:6px}
+#config input[type=file]{padding:10px 8px;font-size:13px}
+#config input{height:42px}
+#sample-cert{width:100%;border:1px solid #d8d7dc;margin-top:17px;display:block;height:auto}
+#settings{color:var(--ink)}
+#pdf-chat{width:min(710px,95%)}
+.chat-files,#chat-form{display:flex;gap:11px;align-items:center}
+.chat-files{margin-top:16px;flex-wrap:wrap}
+.chat-files label{margin:0}
+.chat-files input{flex:1;min-width:180px;font-size:13px;padding:8px;height:40px}
+#chat-status{font-weight:700;font-size:13px;color:#4540a5;margin:12px 0;overflow-wrap:anywhere}
+#conversation{background:#f6f6fc;min-height:140px;max-height:36svh;overflow:auto;border-radius:14px;margin:12px 0;padding:15px}
+#conversation p{margin:8px 0;max-width:89%;border-radius:14px;padding:11px 15px;white-space:pre-wrap;overflow-wrap:anywhere}
+#conversation .reply{background:white;color:var(--ink);border:1px solid var(--line)}
+#conversation .question{background:var(--blue);color:white;margin-left:auto}
+#chat-form button{height:48px}
+#chat-form input{flex:1}
+@media(max-width:740px){.config-grid{grid-template-columns:1fr}.admin-actions{gap:6px}.admin-actions button,.admin-actions .outline,.admin-actions .primary{font-size:13px;padding:9px}.chat-files label{width:100%}.chat-files input{width:100%}.heading{flex-wrap:wrap}.progress{min-width:165px}.progress small{overflow-wrap:anywhere}}
