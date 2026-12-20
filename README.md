@@ -20,6 +20,8 @@ Use public PDFs with selectable English text. A blank NVIDIA key enables practic
 
 ## Instructor workflow
 
+In lesson 5, the temporary Gradio link uses the username `student` and the password chosen in the last cell. A blank NVIDIA key means the chat shows a quote from the PDF. For generated replies, enter a key in step 2. Start with the reading-room question on page 2. The Friday closing time and the football winner are deliberately missing from the handbook.
+
 **Import a class from Excel**
 
 Choose **Import Excel** and download the [blank template](public/Student-Roster.xlsx). Enter one full name per row below the header. The first visible tab should be the first worksheet. Use an unprotected `.xlsx` workbook up to 5 MB with up to 1,000 names. The importer also reads separate first and last name columns, including French or Arabic headers. It skips hidden rows and blank names. Use plain text in the name fields.
