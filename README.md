@@ -36,7 +36,11 @@ For buttons inside the notebook, use [inline chat in Colab](https://colab.resear
 
 Select **Settings** as an administrator. Enter the workshop title, university, laboratory, authorized logos and up to two signer names and positions. Check the preview and save. Logos must be JPG or PNG files up to 5 MB. Changes apply to the next download of any certificate. The signature lines show printed names and positions. The portal does not create digital signatures.
 
-Give students full names through Excel, the individual account form or **Edit name**. Accounts without full names use their usernames. Completing five lessons submits a request for instructor approval. Open **Review certificates**, filter by **Awaiting approval**, check each student’s work and choose **Approve** or **Decline**. The student clicks **Check approval** and can download the PDF only after approval. The PDF includes the approval date and a unique reference. Withdrawing approval blocks new downloads but cannot recall existing files. Completion is self-reported. The portal does not grade Colab code or verify attendance. Each student’s checklist is private to their account. Prior local progress is migrated on first use if it is still available.
+Give students full names through Excel, the individual account form or **Edit name**. Accounts without full names use their usernames. Completing five lessons submits a request for instructor approval. Open **Review certificates**, filter by **Awaiting approval**, check each student’s work and choose **Approve** or **Decline**. The student clicks **Check approval** and can download the PDF only after approval. The PDF includes the approval date and a unique reference. Students can download an approved certificate again to get its QR code. Scanning or tapping the code opens the public verification page on the issuing site. Anyone holding the code sees the current name and number while approved. Unknown codes, disabled or deleted accounts, incomplete checklists and withdrawn approvals show “Not approved” without student information. A later approval creates a new certificate number. The Settings preview uses a sample code.
+
+The QR link is encrypted with a separate key derived from the workshop signing key. Keep that signing key stable. Changing it invalidates old verification links. Use the hosted site to issue certificates for students. Local tests use temporary keys and localhost links.
+
+Completion is self-reported. The portal does not grade Colab code or verify attendance. Each student’s checklist is private to their account. Prior local progress is migrated on first use if it is still available.
 
 ## Instructor workflow
 
@@ -67,4 +71,4 @@ Use a Vercel project with a private Blob store connected to production and a sen
 
 The client uses a same-origin API in [api/workshop.js](api/workshop.js). The private roster uses a single JSON blob for a small workshop with conditional updates. The login throttle is per function instance. For a larger deployment, use a shared rate limiter and managed database. Keep the public notebook paths in the API and the GitHub URLs inside the lessons aligned if you fork this repository.
 
-The browser uses Mozilla PDF.js for document text and pdf-lib for certificate downloads. Their licenses are in the vendor folder. The interface uses Manrope and Space Grotesk under their respective licenses in `public/`.
+The browser uses Mozilla PDF.js for document text, pdf-lib for certificate downloads and qrcode-generator for QR codes. Their licenses are in the vendor folder. The interface uses Manrope and Space Grotesk under their respective licenses in `public/`.

@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { SignJWT, jwtVerify } from 'jose';
 import { hash, matches } from '../lib/passwords.js';
 import { load, save } from '../lib/store.js';
-import { course,validateName,removeProgress,review } from '../lib/course.js';
+import { readCode } from '../lib/verification.js';
+import { course,validateName,removeProgress,review,verify } from '../lib/course.js';
 
 const lessons = [
   ['01-Call-an-LLM','Call a language model','Ask NVIDIA a question and find the reply in the JSON.',10],
@@ -119,9 +120,13 @@ export default async function workshop(req, res) {
       setCookie(token);
       return send(200,{user,lessons});
     }
+    if(action==='verify'){
+      const ref=await readCode(key,req.body.code);
+      return send(200,ref?await verify(ref,await load(),lessons):{approved:false});
+    }
     const actor=await authenticate(req,key);
     if(['settings','configure','course','progress','certificate'].includes(action))
-      return await course(req.body,actor,lessons,send,fail);
+      return await course(req.body,actor,lessons,send,fail,key);
     if(actor?.role!=='admin') return fail(403,'Administrator sign-in required.');
     const db=await load();
     if(action==='reviews'||action==='decide')return await review(req.body,db,lessons,send,fail);

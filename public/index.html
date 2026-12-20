@@ -95,7 +95,7 @@
   <dialog id="review" aria-labelledby="review-title">
     <button class="close" aria-label="Close">×</button>
     <div class="eyebrow">Instructor dashboard</div><h2 id="review-title">Certificate approvals</h2>
-    <p class="fine">The checklist is self-reported. Review each student’s work before you approve. Withdrawing approval stops future downloads. Previously downloaded files stay with the student.</p>
+    <p class="fine">The checklist is self-reported. Review each student’s work before you approve. Withdrawing approval stops future downloads. Previously issued QR codes will show “Not approved”.</p>
     <div class="review-controls"><input id="find-review" type="search" aria-label="Search certificate requests" placeholder="Name or username">
       <select id="review-filter" aria-label="Filter by status"><option value="all">All students</option><option value="pending">Awaiting approval</option><option value="approved">Approved</option><option value="declined">Declined</option><option value="incomplete">Incomplete</option></select>
       <button id="review-reload" class="outline">Refresh</button></div>
@@ -122,7 +122,7 @@
         <div><label for="signer2">Second signer</label><input id="signer2" name="signer2" maxlength="120" placeholder="Full name">
         <label for="role2">Position</label><input name="role2" id="role2" maxlength="120" placeholder="Laboratory director"></div>
       </div>
-      <p class="fine">Use authorized PNG or JPG logos and signer names. Leave optional fields empty to omit them. Names are printed below the signature lines.</p>
+      <p class="fine">Use authorized PNG or JPG logos and signer names. Leave optional fields empty to omit them. Signers appear below the workshop title. The preview QR is a sample. Scanning an issued code shows the approved name and certificate number.</p>
       <canvas id="sample-cert" aria-label="Sample certificate"></canvas>
       <div id="setting-error" class="error" role="alert"></div>
       <button class="primary wide" id="save-settings">Save settings</button>

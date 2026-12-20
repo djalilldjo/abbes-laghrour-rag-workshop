@@ -1,3 +1,26 @@
+import qrcode from './vendor/qrcode-2.0.4.js';
+
+// A fragment keeps the code out of request URLs. The verifier sends it only
+// to this workshop's API. Preview certificates never reference a student.
+function checkURL(award){
+  const url=new URL('/verify.html',location.origin);
+  url.hash=award.code||'preview';
+  return url.href;
+}
+function paintCode(c,award,x,y,size){
+  const qr=qrcode(0,'M');
+  qr.addData(checkURL(award),'Byte');
+  qr.make();
+  const modules=qr.getModuleCount();
+  // Four white modules on each edge, with all cells snapped to pixel boundaries.
+  const pixel=c.getTransform().a;
+  const edge=i=>Math.round((i+4)*size*pixel/(modules+8))/pixel;
+  c.fillStyle='#fff';c.fillRect(x,y,size,size);
+  c.fillStyle='#081213';
+  for(let r=0;r<modules;r++)for(let col=0;col<modules;col++){
+    if(qr.isDark(r,col))c.fillRect(x+edge(col),y+edge(r),edge(col+1)-edge(col),edge(r+1)-edge(r));
+  }
+}
 const $=id=>document.getElementById(id);
 const imageKeys=['universityLogo','labLogo'];
 const getImage=async url=>{
@@ -130,31 +153,30 @@ async function draw(config,award,scale=1){
   text('This certificate is awarded to',left,400,32,span,{color:grey,weight:500});
   text(award.name,left-2,501,76,span,{weight:750,rows:2,wrapAt:54,color:forest});
   text('for successfully completing the five-part workshop',left,609,32,span,{color:grey,weight:500});
-  text(config.title,left,708,48,span,{weight:800,rows:2});
+  text(config.title,left,700,48,span,{weight:800,rows:2});
   const signers=[[config.signer1,config.role1],[config.signer2,config.role2]].filter(([n])=>n);
   const issued=new Date(award.date+'T00:00:00Z').toLocaleDateString('en-GB',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'});
   // Leave actual signature space above each instructor's printed details.
   signers.forEach(([name,role],i)=>{
     const x=left+540*i;
-    line(x,902,x+455,902,'#82938a',1.6);
-    text(name,x,942,28,480,{weight:800});
-    text(role,x,984,23,480,{weight:500,color:grey});
+    line(x,830,x+455,830,'#82938a',1.6);
+    text(name,x,864,28,480,{weight:800});
+    text(role,x,901,23,480,{weight:500,color:grey});
   });
-  const bottom=signers.length?1060:977;
-  line(left,bottom-40,1095,bottom-40,'#d5ded9',1.5);
+  const bottom=1030;
+  line(left,941,1085,941,'#d5ded9',1.5);
   label('ISSUE DATE',left,bottom);
   text(issued,left,bottom+43,27,312,{weight:700});
   label('CERTIFICATE ID',465,bottom);
   text(award.number,465,bottom+43,27,320,{font:'Space',weight:700});
-  c.fillStyle='#e6f5c6';c.beginPath();c.arc(842,bottom+22,33,0,Math.PI*2);c.fill();
-  c.lineCap='round';line(828,bottom+22,839,bottom+33,forest,5);line(839,bottom+33,857,bottom+11,forest,5);
-  text('Instructor',895,bottom+5,24,215,{weight:700});
-  text('approved',895,bottom+38,24,215,{weight:700});
+  paintCode(c,award,805,950,190);
+  text('Scan to verify',836,1151,19,228,{weight:700,color:forest,font:'Space'});
+
   return canvas;
 }
 
 export async function configure(api,notify){
-  const {config}=await api('settings');
+  const {config,revision}=await api('settings');
   const modal=$('config'),form=$('config-form');
   form.reset();$('setting-error').textContent='';
   const getValues=()=>Object.assign({},config,Object.fromEntries(new FormData(form)));
@@ -184,7 +206,7 @@ export async function configure(api,notify){
   form.onsubmit=async e=>{
     e.preventDefault();if(waiting)return;
     $('save-settings').disabled=true;
-    try{await api('configure',{config:getValues()});modal.close();notify('Certificate settings saved.');}
+    try{await api('configure',{config:getValues(),revision});modal.close();notify('Certificate settings saved.');}
     catch(error){$('setting-error').textContent=error.message;}
     finally{$('save-settings').disabled=false;}
   };
@@ -201,6 +223,12 @@ export async function certificate(api){
   const image=await pdf.embedJpg(pageImage.toDataURL('image/jpeg',0.96));
   const page=pdf.addPage([842,595]);
   page.drawImage(image,{x:0,y:0,width:842,height:595});
+  // Keep verification accessible when reading the PDF on the same phone.
+  const link=pdf.context.obj({
+    Type:'Annot',Subtype:'Link',Rect:[398,9,505,121],Border:[0,0,0],
+    A:{Type:'Action',S:'URI',URI:window.PDFLib.PDFString.of(checkURL(award))}
+  });
+  page.node.addAnnot(pdf.context.register(link));
   const url=URL.createObjectURL(new Blob([await pdf.save()],{type:'application/pdf'}));
   const a=document.createElement('a');a.href=url;a.download='Certificate-'+award.number+'.pdf';
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);

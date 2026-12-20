@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Certificate verification · RAG Lab</title>
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/verify.css">
+  <script type="module" src="/verify.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="/"><img src="/mark.svg" width="38" height="38" alt=""><strong>RAG Lab</strong></a>
+      <a class="home" href="/">Workshop ↗</a>
+    </div>
+  </header>
+  <main class="verification">
+    <section class="record" aria-live="polite" aria-labelledby="status" data-state="loading">
+      <div class="overline">Certificate verification</div>
+      <div class="verdict">
+        <svg viewBox="0 0 24 24" width="52" height="52" focusable="false" aria-hidden="true">
+          <circle cx="12" cy="12" r="12"/>
+          <path class="yes" d="m6 12 4 4 8-8"/>
+          <path class="no" d="m8 8 8 8m0-8-8 8"/>
+          <path class="wait" d="M7 12h10"/>
+        </svg>
+        <h1 id="status">Checking…</h1>
+      </div>
+      <dl id="details" hidden>
+        <div><dt>Student name</dt><dd id="holder" dir="auto"></dd></div>
+        <div><dt>Certificate number</dt><dd id="number"></dd></div>
+      </dl>
+      <p id="explanation">Checking the current workshop record.</p>
+      <button type="button" class="outline" id="again" disabled>Check again</button>
+      <noscript>Enable JavaScript to verify this certificate.</noscript>
+    </section>
+  </main>
+</body>
+</html>

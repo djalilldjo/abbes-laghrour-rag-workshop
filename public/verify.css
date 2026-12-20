@@ -1,0 +1,22 @@
+.home{font-size:14px}
+body{background:#f3f6f3;color:#162524}
+.verification{display:grid;place-items:center;flex:1;width:min(92%,570px);margin:0 auto;padding:42px 0 76px}
+.record{width:100%;min-width:0;background:#fff;border:1px solid #dae3dd;box-shadow:0 20px 60px #132d1c0b;border-radius:20px;padding:clamp(24px,5vw,44px);position:relative;overflow:hidden;--tone:#49556a;--soft:#ebedf2}
+.record:before{content:"";position:absolute;inset:0 0 auto;height:6px;background:var(--tone)}
+.record[data-state=approved]{--tone:#206941;--soft:#e7f7c7}
+.record[data-state=approved]:before{background:linear-gradient(90deg,#206941,#9ad923)}
+.record[data-state=invalid]{--tone:#a33338;--soft:#ffeded}
+.overline,dt{font:700 13px/1.5 Space,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#536363}
+.verdict{display:flex;align-items:center;gap:15px;margin:18px 0 23px;color:var(--tone)}
+.verdict h1{font-size:clamp(28px,6vw,43px);overflow-wrap:anywhere}
+.verdict svg{flex:none;width:clamp(36px,10vw,52px);height:auto;fill:var(--soft)}
+.verdict path{display:none;fill:none;stroke:var(--tone);stroke-linecap:round;stroke-linejoin:round;stroke-width:2}
+[data-state=approved] .yes,[data-state=invalid] .no,[data-state=loading] .wait,[data-state=error] .wait{display:block}
+dl{margin:0 0 22px;border-block:1px solid #dee6df;padding:22px 0}
+dl div+div{margin-top:18px}
+dd{margin:5px 0 0;font-size:clamp(21px,5vw,27px);font-weight:750;line-height:1.32;overflow-wrap:anywhere}
+#number{font:600 21px Space,Arial,sans-serif;letter-spacing:.03em}
+.record p{font-size:15px;line-height:1.6}
+.record button{margin-top:24px;padding:11px 20px;border-radius:9px;font-size:14px}
+.record button:hover{background:#f2f5f3}
+#holder{text-wrap:balance}
