@@ -20,11 +20,15 @@ Use public PDFs with selectable English text. A blank NVIDIA key enables practic
 
 ## Chat without Gradio
 
-Choose **Open PDF chat** on the student dashboard. This word search runs entirely in your browser. It starts with the handbook or you can choose another PDF with selectable text. Read the page number and compare the quoted words with the source.
+Choose **Launch Streamlit** under **Workshop tools** on the student dashboard to open [the online app](https://khenchela-rag-chat.vercel.app/) in a new tab. Both PDFs are ready to search. No installation or additional sign-in is needed. A blank API key gives you quotes and page numbers.
+
+Use public PDFs only. Uploaded documents go to the app server. Select up to three small PDFs with selectable text (3 MB and 40 pages per file, up to 150 chunks each). An optional NVIDIA key passes through the server to NVIDIA with your questions and selected passages. The app is public and sessions are temporary. Save your findings as you work. After a reconnect you may have to upload your files again.
+
+Choose **Search locally by keyword** on the student dashboard. This word search runs entirely in your browser. It starts with the handbook or you can choose another PDF with selectable text. Read the page number and compare the quoted words with the source.
 
 Open [Python chat in Colab](https://colab.research.google.com/github/djalilldjo/abbes-laghrour-rag-workshop/blob/main/public/05-Python-Chat.ipynb). Run the cells in order. Leave the key blank for local quotes, use the handbook in step 11 and ask questions in step 12. Type **stop** to finish.
 
-For the final project, [download Streamlit and both PDFs](https://khenchela-rag-lab.vercel.app/Streamlit-App.zip). Extract the ZIP and open streamlit_app/Start-Windows.cmd on Windows. Other systems can follow the included README. The app runs locally and requires Python.
+For an optional desktop copy, [download Streamlit and both PDFs](https://khenchela-rag-lab.vercel.app/Streamlit-App.zip). Extract the ZIP and open streamlit_app/Start-Windows.cmd on Windows. Other systems can follow the included README. The app runs locally and requires Python.
 
 For buttons inside the notebook, use [inline chat in Colab](https://colab.research.google.com/github/djalilldjo/abbes-laghrour-rag-workshop/blob/main/public/05-Inline-Chat.ipynb). The ipywidgets interface runs in the notebook with MiniLM, FAISS and optional NVIDIA generation. It needs no Gradio password. Complete one version for lesson 5.
 

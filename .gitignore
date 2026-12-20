@@ -6,3 +6,5 @@ node_modules/
 *.secret
 __pycache__/
 .ipynb_checkpoints/
+online/mini.onnx
+online/tokenizer.json

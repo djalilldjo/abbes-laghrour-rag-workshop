@@ -32,6 +32,8 @@ test('classroom permissions, password resets, notebook links and account removal
   const login=await request({action:'login',...account});
   assert.equal(login.data.user.role,'student');
   const asStudent=action=>request(action,login.cookie);
+  const dashboard=await readFile(join(root,'public/index.html'),'utf8');
+  assert.match(dashboard,/<section id="lessons"[^]*id="launch-streamlit"[^>]*href="https:\/\/khenchela-rag-chat\.vercel\.app\/"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
   const steps=login.data.lessons.map(l=>l.name);
   assert.equal((await asStudent({action:'certificate'})).statusCode,409);
   assert.equal((await asStudent({action:'configure',config:{}})).statusCode,403);

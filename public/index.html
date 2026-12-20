@@ -66,8 +66,11 @@
       <div class="study">
         <div><h3>Workshop lessons</h3><div id="cards"></div></div>
         <aside><h3>Workshop tools</h3>
-          <div class="panel side side-app"><h4>Chat with a PDF</h4><p>Try a question in your browser. No API key or extra login required.</p>
-            <button id="open-chat" class="primary">Open PDF chat</button>
+          <div class="panel side side-app"><h4>Chat with your PDF</h4>
+            <p>Search the handbook and project brief with MiniLM and FAISS. No installation or API key required.</p>
+            <a id="launch-streamlit" class="primary" href="https://khenchela-rag-chat.vercel.app/" target="_blank" rel="noopener noreferrer">Launch Streamlit ↗</a>
+            <p>Use public PDFs only. Uploads go to the workshop server.</p>
+            <button id="open-chat" class="outline">Search locally by keyword</button>
           </div>
           <div class="panel side award">
             <div class="eyebrow">Certificate</div>
@@ -80,9 +83,9 @@
             <p>Use your own NVIDIA key for live answers or press Enter to practise without one.</p>
             <a target="_blank" rel="noopener noreferrer" href="https://build.nvidia.com/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning">Get an NVIDIA key ↗</a>
             <hr>
-            <a href="/Abbes-Laghrour-Handbook.pdf" download>Download handbook ↓</a><p>Lessons 2–4 load it for you. Upload it yourself in lesson 5.</p>
+            <a href="/Abbes-Laghrour-Handbook.pdf" download>Download handbook ↓</a><p>Lessons 2–5 and Streamlit load it for you.</p>
           </div>
-          <div class="panel side project"><div class="eyebrow">Final project · 15 min</div><h4>Try two PDFs</h4><p>Run Streamlit on your computer. Ask about both PDFs and check which page supports each answer.</p><a href="/Streamlit-App.zip" download>Streamlit app + PDFs ↓</a><a href="/Project-Brief.pdf" download>Project brief ↓</a><a href="/Final-App.zip" download>Optional Gradio app ↓</a></div>
+          <div class="panel side project"><div class="eyebrow">Final project · 15 min</div><h4>Try two PDFs</h4><p>Choose Launch Streamlit under Workshop tools. Ask about both PDFs and check which page supports each answer.</p><a href="/Project-Brief.pdf" download>Project brief ↓</a><a href="/Streamlit-App.zip" download>Optional desktop app ↓</a><a href="/Final-App.zip" download>Optional Gradio app ↓</a></div>
         </aside>
       </div>
     </section>
