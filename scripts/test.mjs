@@ -64,7 +64,12 @@ test('classroom permissions, password resets, notebook links and account removal
   assert.equal(login.data.lessons.length,5);
   for(const lesson of login.data.lessons) {
     assert.match(lesson.url,/^https:\/\/colab\.research\.google\.com\/github\//);
-    const nb=JSON.parse(await readFile(join(root,'public/lessons',lesson.name+'.ipynb')));
+    assert.ok(lesson.url.endsWith('/public/'+lesson.file));
+    const nb=JSON.parse(await readFile(join(root,'public',lesson.file)));
+    if(lesson.name==='05-Build-a-Chatbot'){
+      assert.equal(lesson.file,'05-Python-Chat.ipynb');
+      assert.doesNotMatch(JSON.stringify(nb),/gradio|ipywidgets/i);
+    }
     nb.cells.forEach((c,i)=>{
       if(c.cell_type==='code') {
         assert.equal(nb.cells[i-1].id,'guide-'+c.id);

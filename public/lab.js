@@ -288,15 +288,22 @@ async function showCourse(){
       }
     };
     update();
-    const download=elem('a','','Download .ipynb');download.href='/lessons/'+lesson.name+'.ipynb';download.download=lesson.name+'.ipynb';
+    const file=lesson.file || 'lessons/'+lesson.name+'.ipynb';
+    const download=elem('a','','Download .ipynb');download.href='/'+file;download.download=file.split('/').pop();
     meta.append(elem('span','',lesson.minutes+' min'),label,download);
     info.append(elem('h4','',lesson.title),elem('p','',lesson.summary),meta);
     const open=elem('a','primary','Open in Colab ↗');
     open.href=lesson.url;open.target='_blank';open.rel='noopener noreferrer';open.setAttribute('aria-label','Open lesson '+(i+1)+' in Colab');
     if(i===4){
-      const inline=elem('a','inline-link','Use inline Colab chat instead ↗');
-      inline.href='https://colab.research.google.com/github/djalilldjo/abbes-laghrour-rag-workshop/blob/main/public/05-Inline-Chat.ipynb';
-      inline.target='_blank';inline.rel='noopener noreferrer';info.append(inline);
+      const alternatives=elem('div','inline-link','Other interfaces · ');
+      for(const [label,path] of [['Notebook widgets','05-Inline-Chat.ipynb'],['Gradio','lessons/05-Build-a-Chatbot.ipynb']]){
+        const link=elem('a','',label+' ↗');
+        link.href='https://colab.research.google.com/github/djalilldjo/abbes-laghrour-rag-workshop/blob/main/public/'+path;
+        link.target='_blank';link.rel='noopener noreferrer';
+        if(alternatives.childElementCount)alternatives.append(' · ');
+        alternatives.append(link);
+      }
+      info.append(alternatives);
     }
     row.append(number,info,open);$('cards').append(row);
   }

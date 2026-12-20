@@ -12,17 +12,21 @@ A beginner workshop for Abbès Laghrour University in Khenchela. This is an inde
 | [2 · Split a PDF](public/lessons/02-Split-a-PDF.ipynb) | 12 min | Keep the page number as you split each page into passages. |
 | [3 · Search with FAISS](public/lessons/03-Search-with-FAISS.ipynb) | 13 min | Encode the passages with MiniLM and find the closest ones. |
 | [4 · Answer with evidence](public/lessons/04-Answer-with-Sources.ipynb) | 10 min | Ask a model to use the selected passages and check its citations. |
-| [5 · Build a chatbot](public/lessons/05-Build-a-Chatbot.ipynb) | 15 min | Upload a PDF to Gradio and inspect each answer's sources. |
+| [5 · Build a chatbot](public/05-Python-Chat.ipynb) | 15 min | Ask questions in Python and verify each reply against the PDF. |
 
 Each notebook runs independently. Lessons 2–4 download the [workshop handbook](public/Abbes-Laghrour-Handbook.pdf) in Colab. Lesson 5 uses an upload box. For a 15-minute final project use the [project brief](public/Project-Brief.pdf) and [standalone app](public/Final-App.zip). The handbook links to its university sources. The exercises draw on the [NVIDIA RAG course](https://github.com/phanipaladugula/Building-RAG-Agents-with-LLMs-NVIDIA).
 
-Use public PDFs with selectable English text. A blank NVIDIA key enables practice without live generation. With an API key, NVIDIA receives the question and selected excerpts. Never save a key in code, a shared notebook or the login form. The Gradio link for lesson 5 uses a separate temporary password.
+Use public PDFs with selectable English text. A blank NVIDIA key enables practice without live generation. With an API key, NVIDIA receives the question and selected excerpts. Never save a key in code, a shared notebook or the login form. Only the optional Gradio version requires a temporary password.
 
 ## Chat without Gradio
 
 Choose **Open PDF chat** on the student dashboard. This word search runs entirely in your browser. It starts with the handbook or you can choose another PDF with selectable text. Read the page number and compare the quoted words with the source.
 
-For the full lab, use [inline chat in Colab](https://colab.research.google.com/github/djalilldjo/abbes-laghrour-rag-workshop/blob/main/public/05-Inline-Chat.ipynb). The ipywidgets interface runs in the notebook with MiniLM, FAISS and optional NVIDIA generation. It needs no Gradio password. Either version counts as lesson 5.
+Open [Python chat in Colab](https://colab.research.google.com/github/djalilldjo/abbes-laghrour-rag-workshop/blob/main/public/05-Python-Chat.ipynb). Run the cells in order. Leave the key blank for local quotes, use the handbook in step 11 and ask questions in step 12. Type **stop** to finish.
+
+For the final project, [download Streamlit and both PDFs](https://khenchela-rag-lab.vercel.app/Streamlit-App.zip). Extract the ZIP and open streamlit_app/Start-Windows.cmd on Windows. Other systems can follow the included README. The app runs locally and requires Python.
+
+For buttons inside the notebook, use [inline chat in Colab](https://colab.research.google.com/github/djalilldjo/abbes-laghrour-rag-workshop/blob/main/public/05-Inline-Chat.ipynb). The ipywidgets interface runs in the notebook with MiniLM, FAISS and optional NVIDIA generation. It needs no Gradio password. Complete one version for lesson 5.
 
 ## Workshop certificates
 
@@ -32,7 +36,7 @@ Give students full names through Excel, the individual account form or **Edit na
 
 ## Instructor workflow
 
-In lesson 5, the temporary Gradio link uses the username `student` and the password chosen in the last cell. A blank NVIDIA key means the chat shows a quote from the PDF. For generated replies, enter a key in step 2. Start with the reading-room question on page 2. The Friday closing time and the football winner are deliberately missing from the handbook.
+In the [optional Gradio lesson](public/lessons/05-Build-a-Chatbot.ipynb), the temporary link uses the username `student` and the password chosen in the last cell. A blank NVIDIA key means the chat shows a quote from the PDF. For generated replies, enter a key in step 2. Start with the reading-room question on page 2. The Friday closing time and the football winner are deliberately missing from the handbook.
 
 **Import a class from Excel**
 

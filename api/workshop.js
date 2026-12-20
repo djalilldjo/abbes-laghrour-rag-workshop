@@ -9,10 +9,11 @@ const lessons = [
   ['02-Split-a-PDF','Read and split a PDF','Turn the university handbook into eight overlapping passages.',12],
   ['03-Search-with-FAISS','Search with embeddings','Use MiniLM and FAISS to find related passages by meaning.',13],
   ['04-Answer-with-Sources','Answer with sources','Give the model evidence and check its page citations.',10],
-  ['05-Build-a-Chatbot','Build a Gradio chatbot','Upload a new PDF and ask questions in your own interface.',15]
-].map(([name,title,summary,minutes])=>({
-  name,title,summary,minutes,
-  url:'https://colab.research.google.com/github/djalilldjo/abbes-laghrour-rag-workshop/blob/main/public/lessons/'+name+'.ipynb'
+  // Keep the existing progress ID when changing the default notebook.
+  ['05-Build-a-Chatbot','Chat with your PDF','Ask questions directly in Python and check the matching pages.',15,'05-Python-Chat.ipynb']
+].map(([name,title,summary,minutes,file='lessons/'+name+'.ipynb'])=>({
+  name,title,summary,minutes,file,
+  url:'https://colab.research.google.com/github/djalilldjo/abbes-laghrour-rag-workshop/blob/main/public/'+file
 }));
 const cookieName = process.env.VERCEL ? '__Host-rag' : 'lab';
 const lifetime = 8 * 60 * 60;
