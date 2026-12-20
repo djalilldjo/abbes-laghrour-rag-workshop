@@ -116,6 +116,35 @@ dialog p{font-size:14px}
 dialog .actions{margin-top:15px;justify-content:space-between}
 #confirm-message{margin-top:16px}
 .danger,.danger:hover{background:var(--red)}
+.admin-actions,.bulk-actions{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap}
+.admin-actions .outline{padding-inline:17px;font-size:15px;color:var(--blue)}
+.identity{max-width:100%;overflow-wrap:anywhere}
+.identity small{display:block;font-size:13px;font-weight:600}
+#bulk{width:min(655px,95%);max-height:94svh}
+#bulk-source p,#bulk-status:not(:empty){margin:13px 0 7px}
+#bulk-source a{font-size:14px}
+#bulk-file{padding:9px;font-size:14px;cursor:pointer;height:auto}
+#bulk-file::file-selector-button{font:inherit;font-weight:700;cursor:pointer;border:0;background:#eeecff;color:#4338b5;border-radius:6px;padding:6px 10px;margin-right:12px}
+#bulk-summary{font-weight:750;margin:17px 0 8px}
+.tablewindow{border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:min(260px,31svh)}
+.tablewindow table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
+.tablewindow th{position:sticky;top:0;background:#f1f0ff;color:#37345a;z-index:1}
+.tablewindow th,.tablewindow td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tablewindow td{overflow-wrap:anywhere;max-width:190px}
+.tablewindow td:last-child{font-weight:750;color:#4b41cf}
+.tablewindow input{width:16px;height:16px;vertical-align:middle;margin:0;cursor:pointer;accent-color:var(--blue)}
+.tablewindow small{display:block;color:#8c550a}
+.tablewindow .invalid{color:var(--red)}
+.bulk-actions{justify-content:flex-end;margin-top:21px}
+.bulk-actions #bulk-exit{margin-right:auto}
+#bulk-progress{margin-top:22px}
+#bulk-status{font-weight:750;color:var(--ink)}
+#bulk .fine{font-size:13px}
+@media(max-width:520px){
+ .admin-actions{gap:8px}.admin-actions .outline,.admin-actions .primary{padding:11px;font-size:14px}
+ #bulk{padding:24px 16px}.tablewindow th,.tablewindow td{padding:7px 5px}
+ .tablewindow table{font-size:12px}.bulk-actions{gap:8px}.bulk-actions button{font-size:13px;padding:10px}
+}
 #message{position:fixed;max-width:90%;bottom:30px;left:50%;transform:translateX(-50%);border-radius:12px;background:var(--ink);color:white;font-weight:650;padding:13px 24px;box-shadow:0 3px 15px #16132b2a}
 @media(max-width:950px){
  .intro{padding:42px 30px 32px}.sign{padding:42px 9%}.study{grid-template-columns:1fr 245px;gap:20px}.lesson{grid-template-columns:45px 1fr}.lesson .primary{grid-column:2;justify-self:start}.heading h1{font-size:36px}

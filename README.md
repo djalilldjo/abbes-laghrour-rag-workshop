@@ -20,6 +20,16 @@ Use public PDFs with selectable English text. A blank NVIDIA key enables practic
 
 ## Instructor workflow
 
+**Import a class from Excel**
+
+Choose **Import Excel** and download the [blank template](public/Student-Roster.xlsx). Enter one full name per row below the header. The first visible tab should be the first worksheet. Use an unprotected `.xlsx` workbook up to 5 MB with up to 1,000 names. The importer also reads separate first and last name columns, including French or Arabic headers. It skips hidden rows and blank names. Use plain text in the name fields.
+
+Review the proposed usernames and uncheck any rows to skip. Two people with the same name get different usernames. Names already on the roster start unchecked. Select **Create accounts** to generate passwords and start the Excel download. The file contains each selected name, username, password, portal address and original row number. Keep it private and share only each student's own row.
+
+The browser reads the file and sends the selected account details in small batches. Keep the dialog open until the download finishes. Use **Download Excel** again if necessary. If the connection drops, retry the pending batch or download the confirmed accounts. After closing, use **Reset password** for any lost login. The server stores only password hashes. The browser uses [fflate](public/vendor/fflate-LICENSE.txt) to read and write the Excel archive.
+
+**Manage individual accounts**
+
 1. Sign in with the administrator account and choose **Add student**. Set a username and a unique password, or use **Generate password**.
 2. Use **Copy login** before choosing **Create account**. Share each login privately. Only a password hash is stored by the application.
 3. Use **View lessons** to demonstrate the student dashboard. A student's completion checklist belongs to their browser.

@@ -45,7 +45,39 @@ async function authenticate(req, key) {
 }
 const validName = name => /^[a-z0-9][a-z0-9_.-]{2,31}$/.test(name) && name !== 'admin';
 const validPassword = password => password.length>=12 && password.length<=128 && password.trim().length>=12;
-const roster = db => db.users.map(({username,enabled,id})=>({username,enabled,id}));
+const roster = db => db.users.map(({username,enabled,id,fullName})=>({username,enabled,id,fullName}));
+
+// Validate a whole batch before writing. Each client keeps its request IDs
+// until the download is complete, so a lost response can be retried safely.
+async function importStudents(db, rows, fail, send) {
+  if (!Array.isArray(rows) || !rows.length || rows.length > 12)
+    return fail(400,'Send between 1 and 12 students per batch.');
+  const handles=new Set(), requests=new Set(), additions=[];
+  for (const row of rows) {
+    const {fullName,username,password,requestId}=row || {};
+    if (typeof fullName!=='string' || !fullName.trim() || fullName.length>120 ||
+        !/\p{L}/u.test(fullName) || /^[=+@-]/.test(fullName.trim()) || /[\p{Cc}\p{Cf}]/u.test(fullName) ||
+        typeof username!=='string' || !validName(username) ||
+        typeof password!=='string' || !validPassword(password) ||
+        typeof requestId!=='string' || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(requestId))
+      return fail(400,'Check the names and usernames in the preview.');
+    if(handles.has(username) || requests.has(requestId)) return fail(400,'Duplicate account in this batch.');
+    handles.add(username);requests.add(requestId);
+    const existing=db.users.find(u=>u.username===username || u.requestId===requestId);
+    if(existing) {
+      if(existing.requestId!==requestId || existing.username!==username ||
+         existing.fullName!==fullName || !existing.enabled || !(await matches(password,existing.hash)))
+        return fail(409,'The roster has changed. Save any completed logins and reopen the file to refresh usernames.');
+    } else additions.push(row);
+  }
+  // Sequential hashing bounds peak memory, regardless of class size.
+  for (const {username,fullName,password,requestId} of additions) {
+    db.users.push({username,fullName,requestId,id:randomUUID(),enabled:true,
+      rev:randomUUID(),hash:await hash(password)});
+  }
+  if(additions.length && !await save(db)) return fail(409,'Someone else updated the roster. Retry this batch.');
+  return send(200,{students:roster(db)});
+}
 
 export default async function workshop(req, res) {
   res.setHeader('Content-Type','application/json; charset=utf-8');
@@ -66,7 +98,7 @@ export default async function workshop(req, res) {
     if(!origin || origin !== (process.env.VERCEL?'https://':'http://')+req.headers.host ||
        req.headers['x-lab-action']!=='workshop' ||
        !/^application\/json(?:;|$)/i.test(req.headers['content-type']||'')) return fail(403,'Reopen the workshop and try again.');
-    if(Number(req.headers['content-length'])>4096) return fail(413,'Request too large.');
+    if(Number(req.headers['content-length'])>16384) return fail(413,'Request too large.');
     const {action,username:name,password:pass,id}=req.body||{};
     const username=typeof name==='string'?name.trim().toLowerCase():'';
     const password=typeof pass==='string'?pass:'';
@@ -89,6 +121,7 @@ export default async function workshop(req, res) {
     if(actor?.role!=='admin') return fail(403,'Administrator sign-in required.');
     const db=await load();
     if(action==='list') return send(200,{students:roster(db)});
+    if(action==='import') return await importStudents(db,req.body.rows,fail,send);
     if(action==='create'||action==='reset'){
       if(!validPassword(password)) return fail(400,'Choose a password of 12 to 128 characters.');
     }

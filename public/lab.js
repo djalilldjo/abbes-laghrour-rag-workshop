@@ -76,24 +76,31 @@ function button(text,click,cls){
 }
 async function showAdmin(){
   switchView('admin');
+  $('import').disabled=true;
   $('rows').textContent='Loading students…';
-  try { roster=(await api('list')).students;drawRoster(); }
+  try { roster=(await api('list')).students;drawRoster();$('import').disabled=false; }
   catch(err){$('rows').replaceChildren(button('Refresh roster',showAdmin,'outline'));notify(err.message);}
 }
 function drawRoster(){
   const q=$('filter').value.toLowerCase().trim();
-  const students=roster.filter(s=>s.username.includes(q)).sort((a,b)=>a.username.localeCompare(b.username,undefined,{numeric:true}));
+  const students=roster.filter(s=>s.username.includes(q)||s.fullName?.toLowerCase().includes(q)).sort((a,b)=>a.username.localeCompare(b.username,undefined,{numeric:true}));
   $('count').textContent='Class roster · '+roster.length;
   $('rows').replaceChildren();
   if(!students.length){
     const blank=elem('div','empty');
     blank.append(elem('h4','',roster.length?'No matches':'Add your first student'),
-      elem('p','',roster.length?'Try a different username.':'Choose Add student, enter a username and set a password. Your student can sign in right away.'));
+      elem('p','',roster.length?'Try a different name or username.':'Import an Excel list to create the class together, or choose Add student for one account.'));
     $('rows').append(blank);
   }
   for(const student of students) {
     const row=elem('div','person');
-    const handle=elem('div','handle',student.username);
+    const handle=elem('div','handle');
+    const identity=elem('div','identity');
+    if(student.fullName){
+      const label=elem('bdi','',student.fullName);
+      identity.append(label,elem('small','',student.username));
+    }else identity.textContent=student.username;
+    handle.append(identity);
     handle.append(elem('span',student.enabled?'pill':'pill off',student.enabled?'Active':'Disabled'));
     const actions=elem('div','actions');
     actions.append(button('Reset password',()=>openEditor(student),'text'),
@@ -117,6 +124,19 @@ async function modify(action,fields){
   notify(({create:'Account created for '+fields.username+'.',reset:'Password reset.',delete:'Account removed.',enable:'Access enabled.',disable:'Access disabled.'})[action]);
 }
 $('filter').oninput=drawRoster;
+$('import').onclick=async()=>{
+  try {
+    const {openImport}=await import('/import.js');
+    if(state.user?.role!=='admin')return;
+    openImport(roster,async rows=>{
+      const result=await api('import',{rows});
+      if(state.user?.role!=='admin')throw Error('Sign in again to continue.');
+      roster=result.students;
+      $('filter').value='';
+      drawRoster();
+    });
+  }catch{notify('Could not open the Excel importer. Refresh and try again.');}
+};
 $('remove').onclick=async()=>{
   $('remove').disabled=true;
   try{await modify('delete',{id:deleteId});}catch(err){notify(err.message);}

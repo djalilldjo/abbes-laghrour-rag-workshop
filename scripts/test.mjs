@@ -42,7 +42,22 @@ test('classroom permissions, password resets, notebook links and account removal
       }
     });
   }
-  for(const action of ['list','reset','delete','disable','enable','create'])assert.equal((await request({action,id,...account},login.cookie)).statusCode,403);
+  for(const action of ['list','reset','delete','disable','enable','create','import'])assert.equal((await request({action,id,...account},login.cookie)).statusCode,403);
+  const claim={username:'student02',fullName:'Test Student',password:randomUUID(),requestId:randomUUID()};
+  const batch=rows=>request({action:'import',rows},admin);
+  assert.equal((await batch([claim,{...claim,username:'admin',requestId:randomUUID()}])).statusCode,400);
+  assert.equal((await batch([claim,claim])).statusCode,400);
+  assert.equal((await batch([claim,{...claim,username:account.username,requestId:randomUUID()}])).statusCode,409);
+  assert.equal((await request({action:'list'},admin)).data.students.length,1);
+  const initial=await batch([claim]);
+  assert.equal(initial.data.students.length,2);
+  assert.equal(initial.data.students[1].fullName,claim.fullName);
+  assert.deepEqual((await batch([claim])).data,initial.data);
+  assert.equal((await batch([{...claim,requestId:randomUUID()}])).statusCode,409);
+  assert.ok(!JSON.stringify(initial.data).includes(claim.password));
+  assert.ok(!(await readFile('.local/users.json','utf8')).includes(claim.password));
+  assert.equal((await request({action:'login',...claim})).statusCode,200);
+  await request({action:'delete',id:initial.data.students[1].id},admin);
   await request({action:'reset',id,password:reset},admin);
   assert.equal((await request(undefined,login.cookie)).data.user,null);
   assert.equal((await request({action:'login',...account})).statusCode,401);

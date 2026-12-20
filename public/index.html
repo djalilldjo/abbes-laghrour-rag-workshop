@@ -45,9 +45,13 @@
       </div>
     </section>
     <section id="admin" hidden>
-      <div class="heading"><div><div class="eyebrow">Instructor dashboard</div><h1>Students</h1><p>Create accounts and manage access to your workshop.</p></div><button class="primary" id="add">＋ Add student</button></div>
+      <div class="heading"><div><div class="eyebrow">Instructor dashboard</div><h1>Students</h1><p>Create accounts and manage access to your workshop.</p></div>
+        <div class="admin-actions"><button class="outline" id="import" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M10 9v12"/></svg>
+          Import Excel</button><button class="primary" id="add">＋ Add student</button></div>
+      </div>
       <div class="roster panel">
-        <div class="toolbar"><h3 id="count">Class roster</h3><input id="filter" aria-label="Find a student" type="search" placeholder="Find a username"></div>
+        <div class="toolbar"><h3 id="count">Class roster</h3><input id="filter" aria-label="Find a student" type="search" placeholder="Find a name or username"></div>
         <div id="rows"></div>
       </div>
       <p class="fine">Share each password privately. You can reset a password here if a student forgets it.</p>
@@ -75,6 +79,35 @@
     <h4>How do I sign in?</h4><p>Ask your instructor for a username and password. Instructors use this same screen. Never enter your Google password or API key here.</p>
     <h4>How do I run a lesson?</h4><p>Select <b>Open in Colab</b>, sign in to Google there, then choose <b>Connect</b>. Run the first cell with Shift + Enter. You can also download the notebook and open it in Jupyter.</p>
     <h4>What does the portal save?</h4><p>The instructor manages your username and a password hash. Your progress checklist stays in this browser. The lesson notebooks are public on GitHub. Use only public PDFs in class.</p>
+  </dialog>
+  <dialog id="bulk" aria-labelledby="bulk-title">
+    <button type="button" class="close" aria-label="Close" id="bulk-close">×</button>
+    <div class="eyebrow">Instructor dashboard</div>
+    <h2 id="bulk-title">Import students</h2>
+    <div id="bulk-source">
+      <p>Put one student per row in the first worksheet. Use <b>Full name</b> or separate <b>First name</b> and <b>Last name</b> columns.</p>
+      <a href="/Student-Roster.xlsx" download>Download blank Excel template ↓</a>
+      <label for="bulk-file">Student list (.xlsx)</label>
+      <input id="bulk-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+    </div>
+    <div id="bulk-preview" hidden>
+      <div id="bulk-summary"></div>
+      <div class="tablewindow"><table>
+        <thead><tr><th><input type="checkbox" id="bulk-all" aria-label="Select all valid rows"></th><th>Row</th><th>Student name</th><th>Username</th></tr></thead>
+        <tbody id="bulk-body"></tbody>
+      </table></div>
+    </div>
+    <div id="bulk-progress" hidden>
+      <progress value="0" max="1" aria-label="Accounts created"></progress>
+    </div>
+    <p role="status" id="bulk-status"></p>
+    <div role="alert" class="error" id="bulk-error"></div>
+    <p id="bulk-info" class="fine">Your browser reads the workbook. Review the names before saving accounts.</p>
+    <div class="bulk-actions">
+      <button class="outline" id="bulk-exit">Cancel</button>
+      <button class="outline" id="bulk-download" hidden>Download Excel</button>
+      <button class="primary" id="bulk-create" hidden>Create accounts</button>
+    </div>
   </dialog>
   <dialog id="edit" aria-labelledby="edit-title"><button class="close" aria-label="Close">×</button><form id="student-form">
     <div class="eyebrow">Instructor dashboard</div><h2 id="edit-title">Add student</h2>

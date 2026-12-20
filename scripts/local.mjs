@@ -19,7 +19,8 @@ const server=createServer(async(req,res)=>{
     const url=new URL(req.url,'http://localhost');
     if(url.pathname==='/api/workshop'){
       let data='';
-      for await (const part of req){ data+=part;if(data.length>4096)throw Error('too large');}
+      req.setEncoding('utf8');
+      for await (const part of req){ data+=part;if(data.length>16384)throw Error('too large');}
       req.body=data?JSON.parse(data):{};
       return await handler(req,res);
     }
