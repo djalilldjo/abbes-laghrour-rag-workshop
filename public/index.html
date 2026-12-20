@@ -30,7 +30,7 @@
         <form id="login">
           <div class="eyebrow">Workshop portal</div>
           <h2>Sign in</h2>
-          <p>Use the username and password your instructor gave you.</p>
+          <p>Use the workshop login you received by email or from your instructor.</p>
           <label for="user">Username</label>
           <input id="user" name="username" autocapitalize="none" autocomplete="username" spellcheck="false" placeholder="Your username" required maxlength="32">
           <label for="password">Password</label>
@@ -39,8 +39,40 @@
           </div>
           <div class="error" id="login-error" role="alert"></div>
           <button class="primary wide" id="submit" disabled>Sign in <span>→</span></button>
+          <div class="join-link">New here? <a href="#register">Register for the workshop</a></div>
           <div class="note"><span class="colab-icon" aria-hidden="true">∞</span><span>Lessons open in <b>Google Colab</b>. Use your Google account there to run the code.</span></div>
           <noscript>Enable JavaScript to sign in.</noscript>
+        </form>
+        <form id="register" hidden method="post">
+          <div class="eyebrow">Workshop registration</div>
+          <h2>Request a place</h2>
+          <p>Your instructor will review your request. If selected, you’ll receive your username and temporary password by email.</p>
+          <label for="reg-name">Full name</label>
+          <input id="reg-name" autocomplete="name" dir="auto" required maxlength="120" placeholder="Name for your certificate">
+          <label for="reg-email">Email address</label>
+          <input id="reg-email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+          <input id="reg-site" type="text" tabindex="-1" autocomplete="off" hidden>
+          <div class="error" id="reg-error" role="alert"></div>
+          <button class="primary wide" id="reg-submit">Submit registration</button>
+          <div class="join-link">Already registered? <a href="#login">Sign in</a></div>
+        </form>
+        <div id="reg-done" role="status" tabindex="-1" hidden>
+          <div class="eyebrow">Workshop registration</div>
+          <h2>Request received</h2>
+          <p>If your instructor selects you, look for an email from RAG Lab. Check your spam folder too. You only need to register once.</p>
+          <a href="#login" class="primary wide">Back to sign in</a>
+        </div>
+        <form id="first-login" hidden method="post">
+          <div class="eyebrow">First sign-in</div>
+          <h2>Set a password</h2>
+          <p>Replace your temporary password with one you’ll use for this workshop.</p>
+          <label for="replace-pass">New password</label>
+          <input id="replace-pass" type="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="At least 12 characters" required>
+          <label for="confirm-pass">Confirm new password</label>
+          <input id="confirm-pass" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+          <div id="change-error" class="error" role="alert"></div>
+          <button class="primary wide" id="change-pass">Save and sign in</button>
+          <div class="join-link"><button type="button" id="cancel-change" class="text">Back to sign in</button></div>
         </form>
       </div>
     </section>
@@ -49,6 +81,10 @@
         <div class="admin-actions"><button class="outline" id="settings">Settings</button><button class="outline" id="import" disabled>
           <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M10 9v12"/></svg>
           Import Excel</button><button class="primary" id="add">＋ Add student</button></div>
+      </div>
+      <div class="review-box panel">
+        <div><h4>Workshop registrations</h4><p id="reg-summary">Choose who receives a login by email.</p></div>
+        <button class="outline" id="open-registrations">Review registrations</button>
       </div>
       <div class="review-box panel">
         <div><h4>Certificate approvals</h4><p>Review five completed lessons before authorizing a download.</p></div>
@@ -92,6 +128,41 @@
     <div id="message" role="status" hidden></div>
   </main>
   <footer class="wrap"><span>Abbès Laghrour University · Khenchela</span><span>Independent teaching project</span></footer>
+  <dialog id="applications" aria-labelledby="applications-title">
+    <button class="close" aria-label="Close registrations">×</button>
+    <div class="eyebrow">Instructor dashboard</div><h2 id="applications-title">Workshop registrations</h2>
+    <div class="sender-line"><span id="sender-status"></span><button class="text" id="sender-settings">Connect Gmail</button></div>
+    <div class="review-controls">
+      <input id="reg-search" type="search" placeholder="Find a name or email" aria-label="Search registrations">
+      <select id="reg-filter" aria-label="Registration status">
+        <option value="all">All registrations</option><option value="pending">Pending</option>
+        <option value="sent">Sent</option><option value="retry">Needs attention</option>
+      </select>
+      <button class="outline" id="reg-refresh">Refresh</button>
+    </div>
+    <div class="select-row"><label><input type="checkbox" id="reg-all"> Select all shown</label><span id="reg-count"></span></div>
+    <div id="reg-list"></div>
+    <div id="reg-progress" role="status"></div><div class="error" id="review-reg-error" role="alert"></div>
+    <div class="reg-buttons">
+      <button class="text" id="copy-registration">Copy registration link</button>
+      <button class="primary" id="send-invites" disabled>Approve and email</button>
+    </div>
+  </dialog>
+  <dialog id="gmail" aria-labelledby="gmail-title">
+    <button class="close" aria-label="Close Gmail setup">×</button>
+    <div class="eyebrow">Instructor dashboard</div><h2 id="gmail-title">Gmail sender</h2>
+    <p class="fine">Enable 2-Step Verification and <a target="_blank" rel="noopener noreferrer" href="https://myaccount.google.com/apppasswords">create a Google app password ↗</a> for RAG Lab. Your organization may restrict this option.</p>
+    <form id="gmail-form" method="post">
+      <label for="gmail-from">Gmail or Google Workspace address</label>
+      <input id="gmail-from" type="email" maxlength="254" autocomplete="off" required>
+      <label for="gmail-secret">Google app password</label>
+      <input id="gmail-secret" type="password" autocomplete="new-password" placeholder="16 characters" maxlength="32" required>
+      <p class="fine">Never enter your regular Google password. We verify the connection without sending email, then store the app password encrypted on the server.</p>
+      <div id="gmail-error" role="alert" class="error"></div>
+      <button id="gmail-save" class="primary wide">Verify and save</button>
+      <button id="gmail-disconnect" type="button" class="text wide" hidden>Disconnect Gmail</button>
+    </form>
+  </dialog>
   <dialog id="review" aria-labelledby="review-title">
     <button class="close" aria-label="Close">×</button>
     <div class="eyebrow">Instructor dashboard</div><h2 id="review-title">Certificate approvals</h2>
@@ -138,7 +209,7 @@
     <div class="actions"><button id="try-question" class="text">Try a handbook question</button><button class="text" id="reset-messages">Clear chat</button></div>
   </dialog>
   <dialog id="helper" aria-labelledby="help-title"><button class="close" aria-label="Close">×</button><h2 id="help-title">Workshop help</h2>
-    <h4>How do I sign in?</h4><p>Ask your instructor for a username and password. Instructors use this same screen. Never enter your Google password or API key here.</p>
+    <h4>How do I sign in?</h4><p>Register with your name and email. If selected, you will receive your workshop login by email. Use the temporary password within seven days and choose a new password when prompted. Instructors use the same sign-in screen.</p>
     <h4>How do I run a lesson?</h4><p>Select <b>Open in Colab</b>, sign in to Google there, then choose <b>Connect</b>. Run the first cell with Shift + Enter. You can also download the notebook and open it in Jupyter.</p>
     <h4>What does the portal save?</h4><p>Your instructor manages your account. Your workshop checklist is saved with your login. Completion is self-reported and does not track your activity in Colab. The lesson notebooks are public on GitHub. Use only public PDFs in class.</p>
   </dialog>

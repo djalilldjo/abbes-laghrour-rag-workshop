@@ -1,5 +1,6 @@
 const $ = id => document.getElementById(id);
 import {configure,certificate} from './certificate.js';
+import {registrationUI} from './registrations.js';
 let state = {}, roster = [], editId, deleteId, timer;
 function notify(text) {
   $('message').textContent=text;
@@ -28,6 +29,7 @@ function switchView(view){
 function showEntry(){
   document.querySelectorAll('dialog[open]').forEach(d=>d.close());
   state={}; roster=[];
+  registration.reset();
   $('rows').replaceChildren();$('cards').replaceChildren();$('login').reset();$('filter').value='';
   $('welcome').textContent='';$('login-error').textContent='';
   $('message').hidden=true; $('submit').disabled=false;
@@ -51,8 +53,10 @@ $('logout').onclick=async()=>{
 };
 $('switch').onclick=()=> $('admin').hidden ? showAdmin() : showCourse();
 async function enter(data) {
+  if(data.changeRequired)return registration.changePassword();
   state=data;
   if(!data.user) return showEntry();
+  registration.reset();
   $('login').reset();conceal('password');
   if(data.user.role==='admin') await showAdmin();
   else showCourse();
@@ -79,7 +83,12 @@ async function showAdmin(){
   switchView('admin');
   $('import').disabled=true;
   $('rows').textContent='Loading students…';
-  try { roster=(await api('list')).students;drawRoster();$('import').disabled=false; }
+  try {
+    const data=await api('list');
+    if(state.user?.role!=='admin')return;
+    registration.count(data.pending);
+    roster=data.students;drawRoster();$('import').disabled=false;
+  }
   catch(err){$('rows').replaceChildren(button('Refresh roster',showAdmin,'outline'));notify(err.message);}
 }
 function drawRoster(){
@@ -115,7 +124,7 @@ function drawRoster(){
       }),
       button('Delete',()=>{
         deleteId=student.id;
-        $('confirm-message').textContent='This will permanently remove '+student.username+' and end their access to the dashboard.';
+        $('confirm-message').textContent='This will permanently remove '+student.username+' and any linked registration, and end their access to the dashboard.';
         $('confirm').showModal();
       },'remove'));
     row.append(handle,actions);$('rows').append(row);
@@ -309,6 +318,7 @@ async function showCourse(){
   }
   refresh();
 }
+const registration=registrationUI({api,elem,enter,showAdmin,isAdmin:()=>state.user?.role==='admin'});
 // A session check can finish after someone has already started typing.
 api().then(data=>{
   if(data.user) return enter(data);

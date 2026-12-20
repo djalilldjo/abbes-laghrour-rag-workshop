@@ -202,3 +202,42 @@ dialog .actions{margin-top:15px;justify-content:space-between}
 .pill.declined{background:#fff1ec;color:#983720}
 .pill.incomplete{background:#f3f3f6;color:#535669}
 @media(max-width:650px){.review-box{align-items:flex-start;flex-direction:column;padding:18px}.review-controls{flex-wrap:wrap}.review-controls input{flex-basis:100%}.review-controls select{font-size:13px;max-width:65%}.review-buttons{width:100%}.review-buttons:empty{display:none}}
+
+/* Registration, first login and the instructor's invitation list. */
+.join-link{font-size:14px;text-align:center;color:var(--gray);margin-top:18px}
+#reg-done{outline:0}
+#register h2,#first-login h2,#reg-done h2{font-size:clamp(30px,3vw,39px)}
+#applications{width:min(770px,95%);max-height:94svh}
+.sender-line,.select-row,.reg-buttons,.applicant,.applicant label,.select-row label,.reg-state{display:flex;align-items:center;gap:12px}
+.sender-line,.select-row,.reg-buttons,.applicant{justify-content:space-between}
+.sender-line{background:#f4f3ff;border-radius:12px;padding:14px 16px;font-size:14px;margin-top:18px}
+.sender-line span,.reg-identity,.reg-identity small,#reg-progress,#review-reg-error{overflow-wrap:anywhere;min-width:0}
+.sender-line button{flex:none}
+.select-row{padding:17px 4px 12px;font-size:13px;color:var(--gray)}
+#applications label{margin:0;cursor:pointer;min-width:0}
+#applications input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--blue);cursor:pointer}
+#applications label:has(input:disabled){cursor:default}
+#reg-list{overflow:auto;max-height:40svh;border-block:1px solid var(--line)}
+.applicant{padding:14px 6px}
+.applicant+.applicant{border-top:1px solid var(--line)}
+.applicant:has(:checked){background:#f5f4ff}
+.applicant label{flex:1}
+.reg-identity{display:grid;gap:3px;font-size:15px}
+.reg-identity small{font-size:13px;font-weight:500;color:var(--gray)}
+.reg-identity small:last-child{font-size:12px}
+.reg-state{flex:none;font-size:12px;gap:14px}
+.reg-state button{color:var(--red);padding:5px}
+.reg-buttons{margin-top:18px;font-size:14px}
+#reg-progress:not(:empty){margin-top:14px;font-weight:700;color:var(--blue);font-size:14px}
+#gmail-disconnect{margin-top:8px;color:var(--red);height:36px}
+@media(max-width:650px){
+ #applications{padding:22px 16px}
+ .reg-state{flex-direction:column;gap:4px}
+ .sender-line{flex-direction:column;align-items:flex-start;gap:6px}
+ .reg-buttons{flex-direction:column-reverse;gap:16px}
+ .reg-buttons .primary{width:100%}
+ .select-row label,.select-row,.reg-identity small{font-size:12px}
+ .applicant,.applicant label,.select-row label{gap:7px}
+ .reg-identity{font-size:14px}
+ #reg-list{max-height:35svh}
+}

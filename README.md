@@ -2,7 +2,9 @@
 
 A beginner workshop for Abbès Laghrour University in Khenchela. This is an independent teaching project. Students learn how to turn a PDF into searchable passages and check a chatbot's answers against the original document.
 
-**[Sign in to the workshop](undefined)** with the login your instructor provides. Choose a lesson and click **Open in Colab**. Sign in to Google there and choose **File → Save a copy in Drive** to keep your work. Use **Shift + Enter** to run each step. The workshop and Google have separate sign-ins.
+**[Register for the workshop](https://khenchela-rag-lab.vercel.app/#register)** with your full name and email address. Your instructor reviews each request. If selected, you’ll receive an individual email with a username and a temporary password. Check your spam folder too.
+
+**[Sign in to the workshop](https://khenchela-rag-lab.vercel.app/)** within seven days of your invitation and choose a new password. Choose a lesson and click **Open in Colab**. Sign in to Google there and choose **File → Save a copy in Drive** to keep your work. Use **Shift + Enter** to run each step. The workshop and Google have separate sign-ins.
 
 ## Lesson plan
 
@@ -16,7 +18,7 @@ A beginner workshop for Abbès Laghrour University in Khenchela. This is an inde
 
 Each notebook runs independently. Lessons 2–4 download the [workshop handbook](public/Abbes-Laghrour-Handbook.pdf) in Colab. Lesson 5 uses an upload box. For a 15-minute final project use the [project brief](public/Project-Brief.pdf) and [standalone app](public/Final-App.zip). The handbook links to its university sources. The exercises draw on the [NVIDIA RAG course](https://github.com/phanipaladugula/Building-RAG-Agents-with-LLMs-NVIDIA).
 
-Use public PDFs with selectable English text. A blank NVIDIA key enables practice without live generation. With an API key, NVIDIA receives the question and selected excerpts. Never save a key in code, a shared notebook or the login form. Only the optional Gradio version requires a temporary password.
+Use public PDFs with selectable English text. A blank NVIDIA key enables practice without live generation. With an API key, NVIDIA receives the question and selected excerpts. Never save a key in code, a shared notebook or the login form.
 
 ## Chat without Gradio
 
@@ -43,6 +45,18 @@ The QR link is encrypted with a separate key derived from the workshop signing k
 Completion is self-reported. The portal does not grade Colab code or verify attendance. Each student’s checklist is private to their account. Prior local progress is migrated on first use if it is still available.
 
 ## Instructor workflow
+
+### Review student registrations
+
+1. Open **Review registrations** and choose **Copy registration link**. Students submit one request per email address. You can collect requests before connecting Gmail.
+2. Choose **Connect Gmail**. Use a dedicated workshop account with 2-Step Verification and a [Google app password](https://myaccount.google.com/apppasswords). Some Workspace accounts [restrict app passwords](https://support.google.com/accounts/answer/185833?hl=en). Use **Verify and save** to authenticate without sending an email. Keep the app password private.
+3. Check the full names and email addresses. Select individual students or filter the list and choose **Select all shown**. Changing the filter clears previous selections. Confirm **Approve and email** and keep the window open. Each selected student gets a separate message. Unselected requests stay pending.
+4. **Sent** means Gmail accepted the email. Check the sender inbox for bounces. For a failed or expired invitation, select the student again and retry. If a send is interrupted, refresh after two minutes. For an active account, use **Reset password** and share the replacement privately.
+5. **Remove** discards an unapproved request without notifying the applicant. Deleting a student from the roster also removes their registration. Workshop admission and certificate approval are separate decisions.
+
+The private roster stores the registration and the account together. Only a password hash remains after an invitation. The Gmail app password is encrypted with a key derived from the server signing key. Reconnect Gmail after rotating that key or restarting the local development server. To stop sending, disconnect Gmail in the dashboard and revoke the app password in Google. If you fork the portal, change the sign-in URL in `lib/mailer.js` before inviting anyone.
+
+### Other ways to add students
 
 In the [optional Gradio lesson](public/lessons/05-Build-a-Chatbot.ipynb), the temporary link uses the username `student` and the password chosen in the last cell. A blank NVIDIA key means the chat shows a quote from the PDF. For generated replies, enter a key in step 2. Start with the reading-room question on page 2. The Friday closing time and the football winner are deliberately missing from the handbook.
 
