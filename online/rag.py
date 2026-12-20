@@ -54,11 +54,20 @@ def read_chunks(path, size=80, overlap=20):
         raise ValueError("Choose a shorter PDF (40 pages or fewer).")
     parts = []
     for page_no, page in enumerate(reader.pages, 1):
-        words = (page.extract_text() or "").split()
+        # Keep short, complete lines so a table label stays paired with its value.
+        words, lines = [], {}
+        for line in (page.extract_text() or "").splitlines():
+            tokens = line.split()
+            if 2 <= len(tokens) <= 24:
+                lines[len(words)] = " ".join(tokens)
+            words.extend(tokens)
         for start in range(0, len(words), size - overlap):
             if len(parts) >= 150:
                 raise ValueError("Choose a shorter PDF (up to 150 chunks).")
-            parts.append({"file": path.name, "page": page_no,
+            end = min(start + size, len(words))
+            rows = [lines[i] for i in range(start, end)
+                    if i in lines and i + len(lines[i].split()) <= end]
+            parts.append({"file": path.name, "page": page_no, "lines": rows,
                           "text": " ".join(words[start:start + size])})
             if start + size >= len(words):
                 break
@@ -78,11 +87,37 @@ def build_index(paths):
     return chunks, index
 
 
+def label_pattern(question):
+    # "Official Website" and "What is the Official Website?" name the same field.
+    label = " ".join(question.split()).strip(" ?!.,:").casefold()
+    label = re.sub(r"^(?:what|who|which)(?: is| are|'s|’s)\s+", "", label)
+    label = re.sub(r"^(?:the|a|an)\s+", "", label)
+    if not 3 <= len(label) <= 80 or len(label.split()) > 8:
+        return None
+    # Match a full label at the beginning of a PDF line, never part of another word.
+    return re.compile(r"^" + re.escape(label) + r"(?:\s*[:–—]\s*|\s+)(\S.*)$", re.I)
+
+
 def search(question, document, k):
     parts, index = document
-    scores, rows = index.search(embed([question]), min(int(k), len(parts)))
-    return [(parts[i], float(score)) for i, score in zip(rows[0], scores[0])]
-
+    # IndexFlatIP already compares every passage. Rank exact labels before taking k.
+    scores, rows = index.search(embed([question]), len(parts))
+    pattern = label_pattern(question)
+    exact, semantic = [], []
+    for row, score in zip(rows[0], scores[0]):
+        part = parts[row]
+        match = None
+        if pattern:
+            for line in part["lines"]:
+                match = pattern.fullmatch(line)
+                if match:
+                    break
+        if match:
+            # Copy the passage so a match cannot affect the next question.
+            exact.append(({**part, "line": line, "value": match[1]}, float(score)))
+        else:
+            semantic.append((part, float(score)))
+    return (exact + semantic)[:int(k)]
 
 
 # Lesson 4. Offer a sentence when there is no API key.
@@ -110,14 +145,24 @@ def closest_quote(question, hits):
 
 
 def answer(question, document, key="", k=3):
-    # Keep the original filename and page beside each qualifying passage.
+    # Accept a direct label match even if the surrounding paragraph scores poorly.
     hits = []
     for part, score in search(question, document, k):
-        if score >= MIN_SCORE:
+        if part.get("line") or score >= MIN_SCORE:
             label = f"[{part['file']}, p. {part['page']}]"
-            hits.append({"source": label, "text": part["text"], "score": score})
+            hit = {"source": label, "text": part["text"], "score": score}
+            if part.get("line"):
+                hit["line"] = part["line"]
+                hit["value"] = part["value"]
+            hits.append(hit)
     if not hits:
         return MISSING, []
+
+    # A labeled web address is already an answer. Quote the row and its true page.
+    # Other exact matches are also useful when practising without an API key.
+    first = hits[0]
+    if "line" in first and (not key or re.match(r"(?:https?://|www\.)\S+", first["value"], re.I)):
+        return f"PDF quote {first['source']}\n\n{first['line']}", hits
 
     # Never send the PDF or the FAISS index to the API.
     if key:

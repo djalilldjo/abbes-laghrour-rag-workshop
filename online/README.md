@@ -21,3 +21,7 @@ vercel deploy --prod --yes --build-env VERCEL_SUPPORT_LARGE_FUNCTIONS=1
 The preparation script downloads the pinned model and tokenizer and checks their file hashes. Keep those files in the deployment directory. The ASGI entry point serves Streamlit with production assets. The [Vercel WebSocket connection](https://vercel.com/docs/functions/websockets) can reconnect after the configured 300 seconds. Save important answers during class. A fresh instance may require students to select their documents again.
 
 To test locally after preparation, install requirements.txt in a virtual environment and run `python -m streamlit run chat.py`. Verify both example questions, switching documents, clearing the chat and an unanswered question before publishing.
+
+## How short questions work
+
+The app keeps short PDF lines alongside each passage. A matching label at the start of a line gets priority over a general similarity match. For example, “Official Website” and “What is the official website?” search for the same field. When a web address follows the label directly, the app quotes that row with its filename and page, even if an API key is present. Open **Check sources** to see the match and the original FAISS score.

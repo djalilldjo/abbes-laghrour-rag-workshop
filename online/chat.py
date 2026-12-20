@@ -19,12 +19,12 @@ with st.sidebar:
     st.divider()
     # Compare one match with two in the final project.
     k = st.slider("Passages to retrieve", 1, 5, 2,
-                  help="Only matches above the similarity cutoff appear in the sources.")
+                  help="Exact labels come first. Other passages must meet the similarity cutoff.")
     st.subheader("Answer mode")
     st.caption("Leave blank for quotes. Entering your own key sends it through this server to NVIDIA with each question and matching passages.")
     key = st.text_input("NVIDIA API key (optional)", type="password").strip()
     if key:
-        st.caption("Each question and its matching excerpts will go to NVIDIA.")
+        st.caption("Labeled web addresses are quoted directly. Other questions with matching passages go to NVIDIA.")
     else:
         st.caption("Search gives you a direct quote and a page number.")
     st.caption("Sessions are temporary. Copy important answers before leaving. After a reconnect you may need to reselect your files.")
@@ -82,7 +82,8 @@ def show_turn(question, reply, hits):
         if hits:
             with st.expander(f"Check sources ({len(hits)})"):
                 for hit in hits:
-                    st.text(f"{hit['source']}  ·  similarity {hit['score']:.3f}")
+                    method = "Exact label" if "line" in hit else "FAISS"
+                    st.text(f"{hit['source']}  ·  {method}  ·  similarity {hit['score']:.3f}")
                     st.text(hit["text"])
 
 
